@@ -450,6 +450,10 @@ body.view #stepA,body.view .who,body.view .chk,body.view #allBtn,body.view .alln
         done();
         if (!r || !r.found) return showErr('주문을 확인하지 못했습니다. 결제하신 지 얼마 안 되었다면 5분쯤 뒤에 다시 눌러 주십시오. 계속 안 되면 카카오톡 채널로 알려 주십시오.');
         if (r.phoneOk === false) return showErr('주문하실 때 적은 휴대폰 번호와 다릅니다. 주문하신 분의 번호를 적어 주십시오. 다른 번호로 주문하셨다면 카카오톡 채널로 알려 주십시오.', $('aPhone'));
+        if (typeof r.kid === 'boolean' && r.kid !== KID) {   // 화면은 주소의 &m=p가 아니라 주문한 상품으로 정함
+          if (r.kid) q.set('m', 'p'); else q.delete('m');
+          location.replace(location.pathname + '?' + q.toString()); return;
+        }
         var n = r.people === 2 ? 2 : 1;
         if (P.people !== n) P.saved = [];
         P.people = n;
