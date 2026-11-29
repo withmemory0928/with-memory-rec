@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>위드메모리 · 정보 입력</title>
 <meta property="og:title" content="위드메모리 · 정보 입력">
-<meta property="og:description" content="부모님께 여쭐 질문과 기록일을 정해 주세요.">
+<meta property="og:description" content="부모님께 여쭐 질문과 시작일을 정해 주세요.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -285,7 +285,7 @@ body{background:#FFFFFF}
       </div>
 
       <div class="fld" data-k="ed">
-        <span class="lb">작성하는 편<i>*</i></span>
+        <span class="lb">질문 수<i>*</i></span>
         <div class="chips" id="edChips"></div>
         <p class="help" id="edHelp"></p>
         <p class="fe"></p>
@@ -304,7 +304,7 @@ body{background:#FFFFFF}
       <!-- 2. 기본 정보 -->
       <section class="card">
         <h2 class="sec-h"><span class="n">2</span>기본 정보</h2>
-        <p class="sec-d" id="basicDesc">신청하신 분 정보와 기록일을 입력해 주세요.</p>
+        <p class="sec-d" id="basicDesc">신청하신 분 정보와 시작일을 입력해 주세요.</p>
 
         <div class="fld" data-k="applicantName" id="fApplicantName">
           <label class="lb" for="applicantName">신청자 성함<i>*</i></label>
@@ -318,7 +318,7 @@ body{background:#FFFFFF}
           <p class="fe"></p>
         </div>
         <div class="fld" data-k="recordDate">
-          <label class="lb" for="recordDate">기록일 (부모님 인터뷰 날짜)<i>*</i></label>
+          <label class="lb" for="recordDate">시작일 (질문 전부가 한 번에 도착하는 날)<i>*</i></label>
           <input class="in" id="recordDate" type="date">
           <p class="dshow" id="recordDateShow" hidden></p>
           <p class="help" id="dateHelp"></p>
@@ -326,7 +326,7 @@ body{background:#FFFFFF}
         </div>
 
         <div class="fld" data-k="participants" id="fParticipants">
-          <span class="lb">이번 편에 참여하시는 분<i>*</i></span>
+          <span class="lb">참여하시는 분<i>*</i></span>
           <div class="chips">
             <label class="chip"><input type="radio" name="participants" value="두 분 모두"><span>두 분 모두</span></label>
             <label class="chip"><input type="radio" name="participants" value="첫 번째 분만"><span>첫 번째 분만</span></label>
@@ -339,7 +339,7 @@ body{background:#FFFFFF}
 
       <!-- 3. 질문 고르기 -->
       <section class="card" data-k="q" id="secQ">
-        <h2 class="sec-h"><span class="n">3</span><span id="qTitle">질문 20개 고르기</span></h2>
+        <h2 class="sec-h"><span class="n">3</span><span id="qTitle">질문 고르기</span></h2>
         <div class="wmf-ptabs" id="pTabs" hidden><button type="button" data-pg="1">첫 번째 부모님</button><button type="button" data-pg="2">두 번째 부모님</button></div>
         <p class="wmf-pwho" id="pWho" hidden></p>
         <div id="gP1">
@@ -351,7 +351,7 @@ body{background:#FFFFFF}
           <div class="fld" data-k="p1Phone">
             <label class="lb" for="p1Phone" id="p1PhoneLb">부모님 연락처<i>*</i></label>
             <input class="in tel" id="p1Phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000">
-            <p class="help">기록일에 이 번호로 알림톡이나 문자로 안내를 보내 드려요.</p>
+            <p class="help">시작일에 이 번호로 알림톡이나 문자로 녹음 링크를 보내 드려요.</p>
             <p class="fe"></p>
           </div>
         </div>
@@ -459,13 +459,14 @@ body{background:#FFFFFF}
         </div>
 
         <div class="fld" data-k="photo" id="fPhoto" hidden>
-          <span class="lb" id="photoLb">이번 편에 사진을 넣으시겠어요?<i>*</i></span>
+          <span class="lb" id="photoLb">사진을 넣으시겠어요?<i>*</i></span>
           <div class="chips col">
-            <label class="chip"><input type="radio" name="photo" value="no"><span>이번 편에는 넣지 않을게요</span></label>
+            <label class="chip"><input type="radio" name="photo" value="no"><span>넣지 않을게요</span></label>
             <label class="chip"><input type="radio" name="photo" value="녹음"><span>넣을게요 · 사진 이야기는 녹음으로 (사진마다 1분 안)</span></label>
             <label class="chip" id="photoHand"><input type="radio" name="photo" value="손글씨"><span>넣을게요 · 사진 이야기는 손글씨로 (기록지 사진 이야기 칸)</span></label>
           </div>
-          <p class="help" id="photoHelp">사진 추가 1개로 한 편에 사진 2장(두 분은 각 2장)을 넣을 수 있어요. 사진 이야기 손글씨는 손글씨로 답하는 장이 있을 때 고를 수 있어요. 녹음한 사진 이야기는 사진 아래 한 면에 맞춰 옮겨요.</p>           <div class="pg-note" id="photoAsk" hidden><b id="photoAskT" style="color:var(--warn)"></b><span><button type="button" class="wmf-btn-s" id="askMore">손글씨 장 늘리기</button> <button type="button" class="wmf-btn-s" id="askRec">사진 이야기는 녹음으로</button></span></div>
+          <div id="photoEdsBox" hidden style="margin-top:8px"><label class="lb" for="photoEds">사진을 넣을 편 수</label><select class="in" id="photoEds"></select></div>
+          <p class="help" id="photoHelp">사진 추가 1개로 한 편에 사진 2장(두 분은 각 2장)을 넣을 수 있고, 그 편의 질문 2가지(한 장)를 사진이 대신해요. 사진 이야기 손글씨는 손글씨로 답하는 장이 있을 때 고를 수 있어요. 녹음한 사진 이야기는 사진 아래 한 면에 맞춰 옮겨요.</p>           <div class="pg-note" id="photoAsk" hidden><b id="photoAskT" style="color:var(--warn)"></b><span><button type="button" class="wmf-btn-s" id="askMore">손글씨 장 늘리기</button> <button type="button" class="wmf-btn-s" id="askRec">사진 이야기는 녹음으로</button></span></div>
           <p class="fe"></p>
         </div>
 
@@ -489,14 +490,14 @@ body{background:#FFFFFF}
           <div class="policy" id="policy" tabindex="0">위드메모리는 기록물 제작과 진행 안내를 위해 아래와 같이 개인정보를 수집·이용합니다.
 
 1. 수집·이용 목적
-기록물(책) 제작, 기록일·진행 안내 연락(전화, 알림톡, 문자), 기록지 발송과 회수, 결과물 배송, 이어서 신청할 때 입력 정보 재사용, PDF·웹책 발송과 웹책 보관 기간 만료 안내
+기록물(책) 제작, 시작일·진행 안내 연락(전화, 알림톡, 문자), 기록지 발송과 회수, 결과물 배송, 이어서 신청할 때 입력 정보 재사용, PDF·웹책 발송과 웹책 보관 기간 만료 안내
 
 2. 수집 항목
-신청자 성함·연락처, 부모님(받는 분) 성함·연락처·주소, 기록일, 기록지 회수 장소, 이번 편 참여 대상, 질문과 장별 답하는 방법, 사진에 대한 이야기를 남길 방법
+신청자 성함·연락처, 부모님(받는 분) 성함·연락처·주소, 시작일, 기록지 회수 장소, 참여 대상, 질문과 장별 답하는 방법, 사진에 대한 이야기를 남길 방법
 (각 페이지에서 입력하는 항목만 수집합니다)
 
 3. 보유·이용 기간
-질문 등 신청 정보는 다섯 번째 편 결과물을 발송한 날(이용 기간 안에 다섯 편을 마치지 못하면 이용 기간이 끝난 날)부터 3개월이 지난 뒤 처음 도래하는 1일에 파기합니다. 연락처·주소는 마지막 회차 결과물을 발송한 날부터 1년 동안 보관한 뒤 파기하며(이용 기간이 끝나 남은 편을 환불한 경우에는 이용 기간이 끝난 날부터 1년), 웹책을 받으신 경우 신청자 성함·연락처는 만료 안내를 위해 웹책 보관 기간이 끝날 때까지 보관합니다.
+질문 등 신청 정보는 결과물 발송일(질문 100가지 상품은 마지막 결과물 발송일, 결과물을 보내기 전에 환불 등으로 계약이 끝난 경우에는 계약이 끝난 날)부터 3개월이 지난 뒤 처음 도래하는 1일에 결과물 파일과 함께 파기합니다. 연락처·주소는 결과물 발송일(이어서 상품을 구매한 경우 마지막 결과물 발송일)부터 1년 동안 보관한 뒤 파기하며(결과물을 보내지 못하고 환불 등으로 계약이 끝난 경우에는 계약이 끝난 날부터 3개월), 웹책을 받으신 경우 신청자 성함·연락처는 만료 안내를 위해 웹책 보관 기간이 끝날 때까지 보관합니다.
 
 4. 동의를 거부할 권리
 동의를 거부하실 수 있으며, 거부하시면 기록물 제작을 진행할 수 없습니다.
@@ -931,13 +932,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       title: '신청 전에 부모님께 먼저 말씀해 주세요',
       lead: '이 기록에는 부모님의 연락처와 목소리·손글씨·사진, 사진에 대한 이야기가 담기므로 부모님의 동의가 꼭 필요합니다. 동의 링크는 결제 후 카카오톡으로 신청하신 분께 먼저 보내 드렸고, 동의가 확인된 뒤에 이 페이지를 보내 드립니다. 동의 링크는 부모님께 보내 드리거나, 부모님과 함께 열어 진행해 주세요. 아래 내용을 부모님께 설명해 주세요.',
       list: [
-        '기록일에 위드메모리가 부모님께 녹음 링크(알림톡·문자)나 기록지(우편)를 보내 드립니다.',
+        '시작일에 위드메모리가 부모님께 질문 전부가 든 녹음 링크(알림톡·문자)와, 손글씨로 고른 질문이 있으면 기록지(우편)를 한 번에 보내 드립니다. 부모님은 답하는 기한(세 편 2개월, 다섯 편 3개월, 이어서 한 편당 1개월) 안에 편할 때 답하시면 됩니다.',
         '부모님의 목소리 녹음, 손글씨, 사진과 사진에 대한 이야기로 책이 만들어지고, 책은 신청자에게 전달됩니다.',
         '녹음은 글로 옮겨 적으며, 군말과 말 더듬음만 덜고 말투는 그대로 둡니다.',
         '정해진 보관 기간이 지나면 파일은 삭제됩니다.',
         '음성을 글로 바꾸고 파일을 보관하기 위해 파일이 해외 회사에 전달됩니다. 녹음·사진·책 제작, 신청하신 분께 책 전달, 해외 보관과 처리, 이야기에 담길 수 있는 건강·질병·종교·정치 내용의 처리는 필수 동의이며, 하나라도 동의하지 않으시면 서비스를 진행할 수 없습니다.',
-        '녹음 파일을 신청하신 분께 전달하고 웹책에 목소리를 담는 것은 선택 동의이며, 동의하지 않으시면 녹음 파일과 웹책의 목소리만 빠집니다. 책에 싣고 싶지 않은 이야기가 있으면 그 편의 답을 마치신 뒤 카카오톡 채널로 알려 주세요. 인쇄에 들어가기 전이면 빼 드립니다.',
-        '사진 추가 옵션을 고르신 경우, 기록일에 신청하신 분과 부모님께 보내 드리는 녹음 링크 아래쪽에서 사진 2장을 올리고, 사진마다 그 사진에 대한 이야기를 1분 안으로 들려주시면 됩니다. 스마트폰이 어려우시면 신청하신 분이 부모님과 함께 올리셔도 됩니다. 사진 이야기를 손글씨로 남기는 것은 기록지로 답하는 장이 있는 경우에만 선택할 수 있습니다. 올리신 사진과 이야기는 그 편이 도착할 때까지 신청하신 분께 공개되지 않습니다. (선택 사항)',
+        '녹음 파일을 신청하신 분께 전달하고 웹책에 목소리를 담는 것은 선택 동의이며, 동의하지 않으시면 녹음 파일과 웹책의 목소리만 빠집니다. 책에 싣고 싶지 않은 이야기가 있으면 답을 마치신 뒤 카카오톡 채널로 알려 주세요. 인쇄에 들어가기 전이면 빼 드립니다.',
+        '사진 추가 옵션을 고르신 경우, 시작일에 신청하신 분과 부모님께 보내 드리는 녹음 링크 끝쪽에서 사진 2장을 올리고, 사진마다 그 사진에 대한 이야기를 1분 안으로 들려주시면 됩니다. 스마트폰이 어려우시면 신청하신 분이 부모님과 함께 올리셔도 됩니다. 사진 이야기를 손글씨로 남기는 것은 기록지로 답하는 장이 있는 경우에만 선택할 수 있습니다. 올리신 사진과 이야기는 결과물이 도착할 때까지 신청하신 분께 공개되지 않습니다. (선택 사항)',
         '다섯 편(질문 100개)을 모두 마치시면 PDF와 웹책을 신청하신 분께 보내 드립니다. 선물본을 따로 신청하시면 신청하신 분이 정한 분(형제·자매 등)께도 책이 전달됩니다. (선택 사항)',
         '답하기 어려운 질문은 건너뛰셔도 되고, 언제든 중단이나 삭제를 요청하실 수 있습니다. (카카오톡 채널)'
       ],
@@ -947,13 +948,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       title: '신청 전에 부모님 두 분께 먼저 말씀해 주세요',
       lead: '이 기록에는 두 분의 연락처와 목소리·손글씨·사진, 사진에 대한 이야기가 담기므로 두 분 모두의 동의가 꼭 필요합니다. 동의 링크는 결제 후 카카오톡으로 신청하신 분께 먼저 보내 드렸고, 동의가 확인된 뒤에 이 페이지를 보내 드립니다. 동의는 두 분이 각각 따로 하셔야 하며, 동의 링크를 각 분께 보내 드리거나 각 분과 함께 열어 진행해 주세요. 아래 내용을 두 분께 설명해 주세요.',
       list: [
-        '기록일에 위드메모리가 부모님 두 분께 각각 녹음 링크(알림톡·문자)나 기록지(우편)를 보내 드립니다.',
+        '시작일에 위드메모리가 부모님 두 분께 각각 질문 전부가 든 녹음 링크(알림톡·문자)와, 손글씨로 고른 질문이 있으면 기록지(우편)를 한 번에 보내 드립니다. 두 분은 답하는 기한(세 편 2개월, 다섯 편 3개월, 이어서 한 편당 1개월) 안에 편할 때 답하시면 됩니다.',
         '두 분의 목소리 녹음, 손글씨, 사진과 사진에 대한 이야기로 책이 만들어지고, 책은 신청자에게 전달됩니다.',
         '녹음은 글로 옮겨 적으며, 군말과 말 더듬음만 덜고 말투는 그대로 둡니다.',
         '정해진 보관 기간이 지나면 파일은 삭제됩니다.',
         '음성을 글로 바꾸고 파일을 보관하기 위해 파일이 해외 회사에 전달됩니다. 녹음·사진·책 제작, 신청하신 분께 책 전달, 해외 보관과 처리, 이야기에 담길 수 있는 건강·질병·종교·정치 내용의 처리는 필수 동의이며, 하나라도 동의하지 않으시면 서비스를 진행할 수 없습니다.',
-        '녹음 파일을 신청하신 분께 전달하고 웹책에 목소리를 담는 것은 선택 동의이며, 동의하지 않으시면 녹음 파일과 웹책의 목소리만 빠집니다. 책에 싣고 싶지 않은 이야기가 있으면 그 편의 답을 마치신 뒤 카카오톡 채널로 알려 주세요. 인쇄에 들어가기 전이면 빼 드립니다.',
-        '사진 추가 옵션을 고르신 경우, 기록일에 신청하신 분과 부모님께 보내 드리는 녹음 링크 아래쪽에서 사진 2장을 올리고, 사진마다 그 사진에 대한 이야기를 1분 안으로 들려주시면 됩니다. 스마트폰이 어려우시면 신청하신 분이 부모님과 함께 올리셔도 됩니다. 사진 이야기를 손글씨로 남기는 것은 기록지로 답하는 장이 있는 경우에만 선택할 수 있습니다. 올리신 사진과 이야기는 그 편이 도착할 때까지 신청하신 분께 공개되지 않습니다. (선택 사항)',
+        '녹음 파일을 신청하신 분께 전달하고 웹책에 목소리를 담는 것은 선택 동의이며, 동의하지 않으시면 녹음 파일과 웹책의 목소리만 빠집니다. 책에 싣고 싶지 않은 이야기가 있으면 답을 마치신 뒤 카카오톡 채널로 알려 주세요. 인쇄에 들어가기 전이면 빼 드립니다.',
+        '사진 추가 옵션을 고르신 경우, 시작일에 신청하신 분과 부모님께 보내 드리는 녹음 링크 끝쪽에서 사진 2장을 올리고, 사진마다 그 사진에 대한 이야기를 1분 안으로 들려주시면 됩니다. 스마트폰이 어려우시면 신청하신 분이 부모님과 함께 올리셔도 됩니다. 사진 이야기를 손글씨로 남기는 것은 기록지로 답하는 장이 있는 경우에만 선택할 수 있습니다. 올리신 사진과 이야기는 결과물이 도착할 때까지 신청하신 분께 공개되지 않습니다. (선택 사항)',
         '다섯 편(질문 100개)을 모두 마치시면 PDF와 웹책을 신청하신 분께 보내 드립니다. 선물본을 따로 신청하시면 신청하신 분이 정한 분(형제·자매 등)께도 책이 전달됩니다. (선택 사항)',
         '답하기 어려운 질문은 건너뛰셔도 되고, 두 분 모두 언제든 중단이나 삭제를 요청하실 수 있습니다. (카카오톡 채널)',
         '한 분이라도 동의하지 않으시면 1인 상품으로 진행해 주세요.'
@@ -964,12 +965,12 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   var INFORMED = {
     1: '부모님께 이 신청을 미리 말씀드렸고, 부모님 성함·연락처(기록지로 답하시면 주소)를 위드메모리에 알리며 이 정보가 미국 등 해외(구글) 서버에 보관된다는 점도 말씀드렸습니다. 결제 후 받는 동의 링크로 부모님의 동의를 받아야 기록을 시작할 수 있고, 동의하지 않으시면 이 정보는 지체 없이 삭제된다는 점을 확인했습니다. 부모님 대신 동의 링크를 열어 체크하는 경우에도 반드시 내용을 설명하고 동의를 받겠습니다.',
     2: '부모님 두 분께 이 신청을 미리 말씀드렸고, 두 분의 성함·연락처(기록지로 답하시면 주소)를 위드메모리에 알리며 이 정보가 미국 등 해외(구글) 서버에 보관된다는 점도 말씀드렸습니다. 결제 후 받는 동의 링크로 두 분 각각의 동의를 받아야 기록을 시작할 수 있고, 동의하지 않으시면 그분의 정보는 지체 없이 삭제된다는 점을 확인했습니다. 부모님 대신 동의 링크를 열어 체크하는 경우에도 반드시 내용을 설명하고 동의를 받겠습니다.',
-    later: '이번 편의 기록일과 진행 방법을 부모님께 미리 말씀드렸습니다.'
+    later: '이번 시작일과 진행 방법을 부모님께 미리 말씀드렸습니다.'
   };
 
   /* ───────── 상태 ───────── */
   var S = {
-    o: '', people: 0, ed: 0, locked: false, range: null, done: [], photoLeft: 0,
+    o: '', people: 0, ed: 0, eds: 0, handMin: 20, locked: false, range: null, done: [], photoLeft: 0,
     n: 0, Q: [], M: [], target: -1, topic: -1, order: [], page: 0, tone: '존', who: 'base',
     cur: 1, sets: {}, prevTone: {}, pnames: null, namesFor: '',
     nonce: '', sending: false, sent: false, dirty: false, minDate: '', maxDate: ''
@@ -993,10 +994,11 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var base = ymd(addDays(new Date(), 3)), m = hasHand ? handMin() : base;
     if (m < base) m = base;
     S.minDate = m; $('#recordDate').min = m;
+    S.maxDate = ymd(addDays(new Date(), 14)); $('#recordDate').max = S.maxDate;
     $('#dateHelp').textContent = (hasHand
-      ? '손글씨로 답하는 장이 있어 기록지 인쇄·발송 일정에 맞춰 ' + kday(m) + ' 이후로 고를 수 있어요.'
-      : '오늘부터 3일 뒤 이후 날짜로 골라 주세요. 가장 빠른 날은 ' + kday(m) + '이에요.')
-      + (S.until ? ' 이용 기간은 ' + kday(S.until) + '까지예요.' : '');
+      ? '손글씨로 답하는 장이 있어 기록지 인쇄·발송 일정에 맞춰 ' + kday(m) + '부터 고를 수 있어요.'
+      : '오늘부터 3일 뒤인 ' + kday(m) + '부터 고를 수 있어요.')
+      + ' 시작일은 오늘부터 2주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.';
   }
   function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
   function kday(s) { var a = s.split('-').map(Number), d = new Date(a[0], a[1] - 1, a[2]); return a[1] + '월 ' + a[2] + '일(' + DOW.charAt(d.getDay()) + ')'; }
@@ -1151,7 +1153,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     show('#pWho', !first);
     if (!first) $('#pWho').innerHTML = '<b>' + ord + (nm ? ' · ' + esc(nm) + ' 님' : '') + '</b>께 드릴 질문을 골라 주세요.' + (nm ? '' : '<br><small>신청자 연락처를 적으시면 지난번 적어 주신 성함을 보여 드려요.</small>');
     show('#pCopyW', two && S.cur === 2);
-    $('#qTitle').textContent = pp ? ord + ' 질문 ' + S.n + '개 고르기' : '질문 ' + S.n + '개 고르기';
+    $('#qTitle').textContent = pp ? ord + ' 질문 ' + S.n + '가지 고르기' : '질문 ' + S.n + '가지 고르기';
     var gate = two && S.cur === pl[0];   // 두 분 모두 하는 편: 첫 페이지에서는 다음 버튼만
     show('#pNav', two);
     show('#pNext', gate); show('#pPrev', !gate);
@@ -1202,6 +1204,18 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   }
   // 첫 상품 1편인데 부모님 동의가 아직이면 입력 대신 안내만 (이용약관 제6조 제1항)
   function consentGate(r) {
+    // 동의·정보 입력 기한(2주)이 지난 주문은 입력을 받지 않음 (약관 제6조 제4항)
+    var cl = $('#stepClosed'), closed = !!(r && r.found && r.closed);
+    if (closed && !cl) {
+      cl = document.createElement('section'); cl.id = 'stepClosed'; cl.className = 'card';
+      $('#f').parentNode.insertBefore(cl, $('#f'));
+    }
+    if (cl) {
+      if (closed) cl.innerHTML = '<h2 style="margin:0 0 12px;font-size:20px">' + esc(r.closed) + '이 지났어요</h2>' +
+        '<p style="margin:0;line-height:1.7">기한이 지나 정보를 받을 수 없어요. 약관 제6조 제4항에 따라 결제 금액 전액을 환불해 드려요. 문의: 카카오톡 채널 ‘위드메모리’</p>';
+      show(cl, closed);
+    }
+    if (closed) { show('#f', false); return; }
     var wait = !!(r && r.found && r.consent === false);
     var el = $('#consentWait');
     if (wait && !el) {
@@ -1228,17 +1242,23 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function pool(topic) { var a = []; BANK.forEach(function (b, i) { if (topic < 0 ? !b.s : b.t === topic) a.push(i); }); return a; }
   function unused(list) { list = shuffle(list.slice()); for (var i = 0; i < list.length; i++) { var q = txt(list[i]); if (S.Q.indexOf(q) < 0) return q; } return ''; }
 
+  // 질문 수: 20 × 편수 − 2 × 사진 편수 (정보입력.js wfQCount_와 같음)
+  function photoEds() { return S.photoLeft > 0 && radio('photo') && radio('photo') !== 'no' ? (Number($('#photoEds').value) || 0) : 0; }
+  function qCount() { return 20 * (S.eds || 1) - 2 * photoEds(); }
+  function edName() { return S.ed === 1 ? (S.eds === 5 ? '다섯 편' : '세 편') : '이어서 ' + S.eds + '편'; }
   function setCount(n) {
     if (S.n === n) return;
+    if (S.n) syncCur();
+    Object.keys(S.sets).forEach(function (k) { if (Number(k) !== S.cur) { var x = S.sets[k]; x.Q = x.Q.slice(0, n); x.M = x.M.slice(0, n / 2); while (x.Q.length < n) x.Q.push(''); while (x.M.length < n / 2) x.M.push(''); } });
     var lost = 0;
     for (var i = n; i < S.Q.length; i++) if (S.Q[i]) lost++;
     var q = S.Q.slice(0, n), m = S.M.slice(0, n / 2);
     while (q.length < n) q.push('');
     while (m.length < n / 2) m.push('');
     S.Q = q; S.M = m; S.n = n; S.target = -1;
-    $('#qTitle').textContent = '질문 ' + n + '개 고르기';
+    $('#qTitle').textContent = '질문 ' + n + '가지 고르기';
     $('#qHelp').textContent = '한 장의 앞면과 뒷면에 질문이 하나씩, 모두 ' + (n / 2) + '장에 들어갑니다. 추천 질문을 담거나 직접 써 주세요. 빈 칸을 누르면 그 자리에 담깁니다. 장마다 답하실 방법도 골라 주세요.';
-    if (lost) toast('질문 ' + n + '개에 맞춰 뒤쪽 ' + lost + '개를 뺐어요.');
+    if (lost) toast('질문 ' + n + '가지에 맞춰 뒤쪽 ' + lost + '개를 뺐어요.');
     board();
   }
 
@@ -1291,7 +1311,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (!text) return false;
     if (S.Q.indexOf(text) > -1) { toast('이미 담은 질문이에요.'); return false; }
     var i = S.target > -1 && !S.Q[S.target] ? S.target : S.Q.indexOf('');
-    if (i < 0) { toast(S.n + '개를 모두 담았어요. ×로 빼고 담아 주세요.'); return false; }
+    if (i < 0) { toast(S.n + '가지를 모두 담았어요. ×로 빼고 담아 주세요.'); return false; }
     S.Q[i] = text; S.target = -1; S.dirty = true;
     board();
     return true;
@@ -1433,24 +1453,14 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (S.locked) $('#peopleShow').textContent = S.people === 2 ? '부모님 두 분' : '부모님 한 분';
     setRadio('people', S.people ? String(S.people) : '');
   }
+  // 한 번에 배송: 주문 하나에 한 번 입력. 편을 고르지 않고 주문의 질문 수를 보여 줌
   function renderEd() {
-    var from = S.range ? S.range[0] : 1, to = S.range ? S.range[1] : 5, h = '';
-    // 주문이 확인되면 편은 차례대로만: 아직 접수 안 된 편 중 가장 앞 편 하나만 고를 수 있음 (2026-11-26)
-    var next = 0;
-    if (S.locked) for (var n = from; n <= to; n++) if (S.done.indexOf(n) < 0) { next = n; break; }
-    for (var e = from; e <= to; e++) {
-      var dn = S.done.indexOf(e) > -1, later = S.locked && !dn && e !== next;
-      h += '<label class="chip"><input type="radio" name="ed" value="' + e + '"' + (S.ed === e ? ' checked' : '') + (dn || later ? ' disabled' : '') + '><span>' + EDN[e] + (e === 5 ? ' (마지막)' : '') + (dn ? '<em>접수됨</em>' : later ? '<em>차례 전</em>' : '') + '</span></label>';
-    }
-    $('#edChips').innerHTML = h;
-    var help = '';
-    if (S.locked && next) help = '편은 차례대로 작성해요. 이번에 작성하실 편은 ' + EDN[next] + '이에요.';
-    else if (!S.locked) help = '처음 작성하시면 첫 번째 편, 이어서 신청하셨다면 이번에 작성하실 편을 골라 주세요.';
-    $('#edHelp').textContent = help;
-    if (S.locked) {
-      var left = 0; for (var x = from; x <= to; x++) if (S.done.indexOf(x) < 0) left++;
-      if (!left) $('#edHelp').textContent = '이 주문의 편은 모두 접수되었어요. 고칠 내용이 있으면 카카오톡 채널로 알려 주세요.';
-    }
+    var dn = S.locked && S.done.indexOf(S.ed) > -1;
+    $('#edChips').innerHTML = S.locked && S.ed ? '<label class="chip"><input type="radio" name="ed" value="' + S.ed + '" checked disabled><span>' + edName() + ' · 질문 ' + (20 * S.eds) + '가지</span></label>' : '';
+    $('#edHelp').textContent = !S.locked ? '주문번호를 확인하면 질문 수가 정해져요. 알림톡으로 받으신 링크로 열어 주세요.'
+      : dn ? '이 주문은 이미 접수되었어요. 고칠 내용이 있으면 카카오톡 채널로 알려 주세요.'
+      : '질문 ' + (20 * S.eds) + '가지를 한 번에 고르고, 시작일에 한 번에 보내 드려요.';
+    if (dn) S.ed = 0;
   }
 
   function hero() {
@@ -1458,12 +1468,12 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     $('#hArches').innerHTML = arch + (two ? arch : '');
     $('#hTitle').textContent = S.people ? (two ? '부모님 두 분' : '부모님 한 분') : '부모님';
     $('#hSub').textContent = !S.people ? '부모님의 이야기를 한 권에 담아요' : two ? '아버지와 어머니, 두 분의 이야기를 한 분에 한 권씩 담아요' : '아버지 또는 어머니, 한 분의 이야기를 한 권에 담아요';
-    var tags = S.ed ? '<span class="tag' + (S.ed === 5 ? ' on' : '') + '">' + (S.ed === 5 ? '다섯 번째, 마지막 편' : EDN[S.ed]) + '</span><span class="tag">질문 20개</span>' : '<span class="tag">작성하는 편을 골라 주세요</span>';
+    var tags = S.ed ? '<span class="tag' + (S.eds === 5 ? ' on' : '') + '">' + edName() + '</span><span class="tag">질문 ' + (20 * S.eds) + '가지</span>' : '<span class="tag">작성하는 편을 골라 주세요</span>';
     $('#hTags').innerHTML = tags;
     var b1 = S.ed === 1 && S.people;
     show('#bot1', b1);
     if (b1) $('#bot1Text').textContent = '부모님 ' + (two ? '한' : '두') + ' 분으로 알고 구매하셨다면, 작성하기 전에 마이페이지 › 주문 내역에서 주문을 취소한 뒤 ' + (two ? '1' : '2') + '인 상품으로 다시 구매해 주세요.';
-    show('#bot6', S.ed === 5);
+    show('#bot6', S.ed === 1 && S.eds === 5);
   }
 
   function before() {
@@ -1494,12 +1504,14 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     show('#fPickup', hasHand);
     setDateMin(hasHand);
     show('#fPhoto', S.photoLeft > 0);
-    if (S.photoLeft > 0) $('#photoLb').innerHTML = '이번 편에 사진을 넣으시겠어요? <small>남은 사진 추가 ' + S.photoLeft + '번</small><i>*</i>';
-    var hNeed = Math.ceil(S.n / 4), lowP = 0;   // 손글씨는 장 수(질문 수의 절반)의 절반 이상
+    if (S.photoLeft > 0) $('#photoLb').innerHTML = '사진을 넣으시겠어요? <small>구매하신 사진 추가 ' + S.photoLeft + '개</small><i>*</i>';
+    show('#photoEdsBox', S.photoLeft > 1 && !!radio('photo') && radio('photo') !== 'no');
+    setCount(qCount());
+    var hNeed = S.handMin / 2, lowP = 0;   // 손글씨는 0가지 또는 20가지(이어서 10가지) 이상, 장으로는 그 절반
     p.forEach(function (pi) { if (!lowP && setOf(pi).M.filter(function (m) { return m === '손글씨'; }).length < hNeed) lowP = pi; });
     var low = radio('photo') === '손글씨' && !!lowP;
     show('#photoAsk', low);
-    if (low) { var hN = setOf(lowP).M.filter(function (m) { return m === '손글씨'; }).length; $('#photoAskT').textContent = '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? (lowP === 1 ? '첫 번째' : '두 번째') + ' 부모님도 ' : '') + '손글씨로 답하는 장이 있어야 해요. 손글씨는 ' + (S.n / 2) + '장 중 ' + hNeed + '장 이상부터 고를 수 있어요. 지금은 ' + hN + '장이에요.'; }
+    if (low) { var hN = setOf(lowP).M.filter(function (m) { return m === '손글씨'; }).length; $('#photoAskT').textContent = '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? (lowP === 1 ? '첫 번째' : '두 번째') + ' 부모님도 ' : '') + '손글씨로 답하는 장이 있어야 해요. 손글씨는 ' + hNeed + '장(질문 ' + S.handMin + '가지) 이상부터 고를 수 있어요. 지금은 ' + hN + '장이에요.'; }
     $('#askMore').onclick = function () { goPage(lowP || S.cur, true); };
     $('#askRec').onclick = function () { setRadio('photo', '녹음'); conditional(); };
     $('#moreDesc').textContent = hasCall || hasHand || !first ? '고르신 방법에 맞춰 필요한 칸만 보여 드려요.' : '손글씨로 답하는 장이 없어서 더 적으실 칸이 거의 없어요.';
@@ -1534,7 +1546,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     $('#applicantPhoneHelp').textContent = first ? '진행 안내를 이 번호로 보내 드려요. 구매하실 때 적은 번호와 같게 적어 주세요.' : '처음 신청하실 때 적은 번호와 같게 적어 주세요. 이 번호로 지난 편 정보를 찾아요.';
     S.sets = {}; S.cur = parts()[0]; S.pnames = null; S.namesFor = ''; partLabels();
     loadTone();
-    setCount(20);
+    S.n = 0; S.Q = []; S.M = [];
+    setCount(qCount());
     loadSet(S.cur); toneUI(); board();
     loadDraft();
     conditional();
@@ -1557,11 +1570,12 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       S.done = (r.done || []).map(Number);
       S.photoLeft = Number(r.photoLeft) || 0;
       S.prevTone = r.tone || {};   // 지난 편 말투·부르는 말 → 다음 편 기본값
-      S.until = r.until || ''; S.maxDate = S.until && S.until < S.max365 ? S.until : S.max365; $('#recordDate').max = S.maxDate;
-      S.ed = 0;
-      for (var e = S.range[0]; e <= S.range[1]; e++) if (S.done.indexOf(e) < 0) { S.ed = e; break; }
+      S.eds = Number(r.eds) || (S.range[1] - S.range[0] + 1); S.handMin = Number(r.handMin) || (S.range[0] === 1 ? 20 : 10);
+      S.ed = S.range[0];   // 한 번에 배송: 이 주문의 첫 편 번호로 한 번 접수
+      var po = ''; for (var k = 1; k <= S.photoLeft; k++) po += '<option value="' + k + '"' + (k === S.photoLeft ? ' selected' : '') + '>' + k + '편 (사진 ' + (2 * k) + '장이 질문 ' + (2 * k) + '가지를 대신)</option>';
+      $('#photoEds').innerHTML = po;
     } else {
-      S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.until = ''; S.maxDate = S.max365; $('#recordDate').max = S.maxDate;
+      S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.ed = 0; S.eds = 0;
     }
     renderPeople(); renderEd(); applyMode();
   }
@@ -1606,7 +1620,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var d = { action: 'form', nonce: S.nonce, orderNo: S.o, people: S.people, edition: S.ed };
     if (!S.o) E.push(['o', '주문번호를 입력해 주세요.']);
     if (!S.people) E.push(['people', '부모님 인원을 골라 주세요.']);
-    if (!S.ed) E.push(['ed', '작성하는 편을 골라 주세요.']);
+    if (!S.ed) E.push(['ed', '주문번호를 먼저 확인해 주세요.']);
+    d.eds = S.eds; d.photoEds = photoEds();
     if (!S.people || !S.ed) return { E: E, d: d };
 
     d.applicantName = first ? val('applicantName') : '';
@@ -1615,9 +1630,9 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (!okPhone(d.applicantPhone)) E.push(['applicantPhone', '휴대폰 번호 10~11자리를 확인해 주세요.']);
     setDateMin(allM().indexOf('손글씨') > -1);   // 접수 시각 기준으로 다시 계산
     d.recordDate = val('recordDate');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.recordDate)) E.push(['recordDate', '기록일을 골라 주세요.']);
-    else if (d.recordDate < S.minDate) E.push(['recordDate', kday(S.minDate) + ' 이후 날짜로 골라 주세요.']);
-    else if (d.recordDate > S.maxDate) E.push(['recordDate', S.until ? '이용 기간(' + kday(S.until) + '까지) 안의 날짜로 골라 주세요. 기간이 부족하면 카카오톡 채널로 알려 주세요.' : '1년 안의 날짜로 골라 주세요.']);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.recordDate)) E.push(['recordDate', '시작일을 골라 주세요.']);
+    else if (d.recordDate < S.minDate) E.push(['recordDate', kday(S.minDate) + '부터 고를 수 있어요.']);
+    else if (d.recordDate > S.maxDate) E.push(['recordDate', '시작일은 오늘부터 2주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.']);
 
     if (first) {
       d.p1Name = val('p1Name'); d.p1Phone = digits(val('p1Phone'));
@@ -1630,7 +1645,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       }
     } else if (two) {
       d.participants = radio('participants');
-      if (!d.participants) E.push(['participants', '이번 편에 참여하시는 분을 골라 주세요.']);
+      if (!d.participants) E.push(['participants', '참여하시는 분을 골라 주세요.']);
     }
 
     var p = parts();
@@ -1639,8 +1654,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       var x = setOf(pi), f = x.Q.filter(Boolean).length, nm = x.M.filter(function (m) { return !m; }).length;
       var who = p.length > 1 ? (pi === 1 ? '첫 번째 부모님: ' : '두 번째 부모님: ') : '';
       if (f < S.n || nm) E.push(['q', who + (f < S.n ? '질문 ' + (S.n - f) + '개를 더 담아 주세요. ' : '') + (nm ? '방법을 고르지 않은 장이 ' + nm + '개 있어요.' : ''), pi]);
-      var hn = x.M.filter(function (m) { return m === '손글씨'; }).length;   // 손글씨는 0장 또는 절반(10장 중 5장) 이상 — 기록지 택배비 때문
-      if (hn && hn < Math.ceil(S.n / 4)) E.push(['q', who + '손글씨로 답하시려면 ' + (S.n / 2) + '장 가운데 ' + Math.ceil(S.n / 4) + '장 이상을 손글씨로 골라 주세요. 지금은 ' + hn + '장이에요.', pi]);
+      var hn = x.M.filter(function (m) { return m === '손글씨'; }).length;   // 손글씨는 0가지 또는 20가지(이어서 10가지) 이상 — 기록지 택배비 때문
+      if (hn && hn * 2 < S.handMin) E.push(['q', who + '손글씨로 답하시려면 질문 ' + S.handMin + '가지(' + (S.handMin / 2) + '장) 이상을 손글씨로 골라 주세요. 지금은 ' + hn + '장이에요.', pi]);
       var list = [];
       for (var s = 0; s < S.n / 2; s++) list.push({ m: x.M[s], f: x.Q[2 * s], b: x.Q[2 * s + 1] });
       if (pi === 1) { d.questions = list; d.tone = x.tone; d.who = x.who; }   // 말투·부르는 말 (다음 편 기본값용)
@@ -1668,10 +1683,10 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       if (first && !d.pickup) E.push(['pickup', '회수 장소를 골라 주세요.']);
     }
     var pm = S.photoLeft > 0 ? radio('photo') : 'no';
-    if (!pm) E.push(['photo', '이번 편에 사진을 넣으실지 골라 주세요.']);
+    if (!pm) E.push(['photo', '사진을 넣으실지 골라 주세요.']);
     d.usePhoto = pm === '녹음' || pm === '손글씨';
     d.photoMethod = d.usePhoto ? pm : '';
-    if (d.photoMethod === '손글씨' && p.some(function (pi) { return setOf(pi).M.indexOf('손글씨') < 0; })) E.push(['photo', '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? '부모님마다 ' : '') + '손글씨로 답하는 장이 있어야 해요(' + Math.ceil(S.n / 4) + '장 이상).']);
+    if (d.photoMethod === '손글씨' && p.some(function (pi) { return setOf(pi).M.indexOf('손글씨') < 0; })) E.push(['photo', '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? '부모님마다 ' : '') + '손글씨로 답하는 장이 있어야 해요(' + (S.handMin / 2) + '장 이상).']);
     d.informed = $('#informed').checked;
     if (!d.informed) E.push(['informed', '확인 칸에 체크해 주세요.']);
     d.privacy = $('#privacy').checked;
@@ -1737,13 +1752,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var how = METHODS.filter(function (m) { return c[m]; }).map(function (m) { return m + ' ' + c[m] + '장'; }).join(' · ');
     $('#doneSum').innerHTML =
       '<div><b>주문번호</b><span>' + esc(d.orderNo) + '</span></div>' +
-      '<div><b>작성한 편</b><span>' + EDN[d.edition] + ' (' + (d.people === 2 ? '부모님 두 분' : '부모님 한 분') + ')</span></div>' +
-      '<div><b>기록일</b><span>' + kday(d.recordDate) + '</span></div>' +
+      '<div><b>상품</b><span>' + edName() + ' · 질문 ' + S.n + '가지 (' + (d.people === 2 ? '부모님 두 분' : '부모님 한 분') + ')</span></div>' +
+      '<div><b>시작일</b><span>' + kday(d.recordDate) + '</span></div>' +
       '<div><b>답하는 방법</b><span>' + esc(how) + '</span></div>' +
-      (d.usePhoto ? '<div><b>사진</b><span>이번 편에 넣음 (이야기 ' + esc(d.photoMethod) + ')</span></div>' : '') +
+      (d.usePhoto ? '<div><b>사진</b><span>' + d.photoEds + '편에 넣음 (이야기 ' + esc(d.photoMethod) + ')</span></div>' : '') +
       '<div><b>접수번호</b><span>' + esc(res.id || '-') + '</span></div>';
     var nx = ['접수 확인 안내를 카카오톡으로 보내 드려요. 밤늦게 접수하시면 다음 날 아침에 보내 드려요.'];
-    nx.push({ html: '기록일은 기록일 3일 전 23시 59분까지 <a href="change.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">기록일 변경 페이지</a>에서 직접 바꾸실 수 있어요.' });   // 바로 가는 링크 (2026-11-28)
+    nx.push({ html: '시작일은 시작일 3일 전 23시 59분까지 <a href="change.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">시작일 변경 페이지</a>에서 직접 바꾸실 수 있어요(바꾼 날도 정보 입력일부터 2주 안).' });   // 바로 가는 링크 (2026-11-28)
     $('#doneNext').innerHTML = nx.map(function (t) { return '<li>' + (t && t.html ? t.html : esc(t)) + '</li>'; }).join('');
     show('#f', false); show('#done', true);
     window.scrollTo(0, 0);
@@ -1753,7 +1768,6 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function init() {
     S.nonce = uid();
     var today = new Date();
-    S.max365 = ymd(addDays(today, 365)); S.maxDate = S.max365; S.until = ''; $('#recordDate').max = S.maxDate;
     setDateMin(false);
     $('#mypage').href = MYPAGE_URL;
 
@@ -1776,7 +1790,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       var k = e.target.closest('[data-k]'); if (k && k.id !== 'secQ') k.classList.remove('bad');
       if (e.target.name === 'people') { S.people = Number(e.target.value); applyMode(); }
       else if (e.target.name === 'ed') { saveDraft(); S.ed = Number(e.target.value); applyMode(); }
-      else if (e.target.name === 'participants' || e.target.name === 'photo') { conditional(); if (e.target.name === 'participants') pageUI(); }
+      else if (e.target.name === 'participants' || e.target.name === 'photo' || e.target.id === 'photoEds') { conditional(); pageUI(); }
     });
     $$('[data-post]').forEach(function (b) { b.addEventListener('click', function () { postcode(b.getAttribute('data-post')); }); });
     $('#f').addEventListener('submit', submit);
@@ -1840,7 +1854,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   }
   // 서버가 막은 이유가 앞 화면의 칸이면 그 화면으로 가서 보여 줌
   function stepToReason(t) {
-    var at = /인원|작성하실 수 있는 편|편을 다시/.test(t) ? 0 : /기록일|이용 기간/.test(t) ? 1 : /사진 추가|사진을 넣|사진 이야기/.test(t) ? 3 : /손글씨|질문/.test(t) ? 2 : 4;
+    var at = /인원|주문 정보|이미 접수/.test(t) ? 0 : /시작일/.test(t) ? 1 : /사진 추가|사진을 넣|사진 이야기/.test(t) ? 3 : /손글씨|질문/.test(t) ? 2 : 4;
     if (at === ST.cur) return;
     stepGo(at); ST.msg.textContent = t; ST.msg.hidden = false;
   }

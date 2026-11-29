@@ -190,6 +190,7 @@ button{font-family:inherit;cursor:pointer}
       if (!r.ok) return simple('열 수 없는 주소입니다', '받으신 링크가 맞는지 확인해 주세요. 계속 열리지 않으면 신청하신 분께 문의해 주세요.');
       info = r; info.saved = info.saved || {};
       if (r.state === 'submitted') return simple('제출이 완료되었습니다', '녹음이 모두 전달되었습니다. 감사합니다.', true);
+      if (r.state === 'paused') return simple('진행을 잠시 멈췄습니다', '환불 신청을 받아 처리를 마칠 때까지 진행을 멈췄습니다. 다시 진행하게 되면 멈춘 기간만큼 답하는 기한이 늦춰집니다. 문의는 카카오톡 채널 위드메모리로 해 주세요.');   // 환불 신청으로 멈춤 (약관 제17조 제4항)
       if (r.state === 'closed') return simple('녹음 기간이 끝났습니다', '제출 기간이 지났습니다. 문의가 필요하시면 신청하신 분께 말씀해 주세요.');
       render();
     }).catch(function () { simple('불러오지 못했습니다', '인터넷 연결을 확인한 뒤 새로고침해 주세요.'); });
@@ -239,8 +240,9 @@ button{font-family:inherit;cursor:pointer}
     s.appendChild(el('p', 'd', '질문을 하나씩 보며 편하게 말씀해 주세요. 한 질문에 2~3분이면 충분해요.'));
     var facts = el('div', 'facts');
     var addFact = function (k, v) { var f = el('div', 'fact'); f.appendChild(el('span', '', k)); f.appendChild(el('b', '', v)); facts.appendChild(f); };
-    addFact('녹음할 질문', nQ() + '개');
-    if (ptok) addFact('사진', '2장');
+    var nd = Object.keys(info.saved).length;   // 진행률 (한 번에 배송: 질문 전부가 한 링크에)
+    addFact('녹음할 질문', nd ? nd + ' / ' + nQ() + '개 녹음함' : nQ() + '개');
+    if (ptok) addFact('사진', '맨 끝 사진 칸');
     addFact('마감', dl(info.deadline));
     s.appendChild(facts);
     var lb = el('label', 'chk');
@@ -254,7 +256,7 @@ button{font-family:inherit;cursor:pointer}
     if (/KAKAOTALK/i.test(ua)) s.appendChild(el('p', 'hint', /iPhone|iPad|iPod/i.test(ua)
       ? '마이크 사용을 묻는 창이 뜨면 "허용"을 눌러 주세요. 녹음이 되지 않으면 화면 아래 공유 버튼에서 "Safari로 열기"를 눌러 주세요.'
       : '마이크 사용을 묻는 창이 뜨면 "허용"을 눌러 주세요. 녹음이 되지 않으면 오른쪽 위 ⋮ 버튼에서 "다른 브라우저로 열기"를 눌러 주세요.'));
-    s.appendChild(el('p', 'note-s', '녹음은 질문마다 바로 저장돼서 나눠서 하셔도 돼요. 제출을 누르지 않으셔도 마감 때 저장된 ' + (ptok ? '녹음과 사진이' : '녹음이') + ' 자동으로 전달돼요.'));
+    s.appendChild(el('p', 'note-s', '녹음은 질문마다 바로 저장돼서 마감까지 며칠에 나눠서 하셔도 돼요. 제출을 누르지 않으셔도 마감 때 저장된 ' + (ptok ? '녹음과 사진이' : '녹음이') + ' 자동으로 전달돼요.'));
     s.cb = cb;
     return s;
   }
@@ -335,7 +337,7 @@ button{font-family:inherit;cursor:pointer}
       ui.next.disabled = true;
       call({ action: 'confirm' }).then(function (r) {
         if (r.ok) { info.confirmed = true; photoConfirm(); go(firstOpen()); }
-        else if (r.code === 'closed' || r.code === 'submitted') location.reload();
+        else if ((r.code === 'closed' || r.code === 'paused') || r.code === 'submitted') location.reload();
         else { paintFoot(); say('확인을 저장하지 못했습니다. 다시 눌러 주세요.'); }
       }).catch(function () { paintFoot(); say('인터넷 연결을 확인한 뒤 다시 눌러 주세요.'); });
       return;
@@ -349,7 +351,7 @@ button{font-family:inherit;cursor:pointer}
     var q = cur >= 1 && cur <= nQ();
     ui.top.classList.toggle('hide', cur === 0);
     ui.back.disabled = active !== null;
-    ui.cnt.textContent = q ? cur + ' / ' + nQ() : (cur > nQ() ? '사진' : '');
+    ui.cnt.textContent = q ? cur + ' / ' + nQ() + ' · 녹음 ' + Object.keys(info.saved).length + '개' : (cur > nQ() ? '사진' : '');
     ui.pi.style.width = (cur / last() * 100) + '%';
   }
 
@@ -542,7 +544,7 @@ button{font-family:inherit;cursor:pointer}
           p.status = 'saved'; info.saved[n] = { secs: secs };
           setSaved(n, res.stale ? { secs: secs } : p);
           syncMics(); updateProg();
-        } else if (res.code === 'closed' || res.code === 'submitted') {
+        } else if ((res.code === 'closed' || res.code === 'paused') || res.code === 'submitted') {
           location.reload();
         } else if (res.code === 'too_big' || res.code === 'not_confirmed') {   // 다시 눌러도 안 되는 경우는 이유를 그대로 알림
           p.status = 'failed';
@@ -635,11 +637,11 @@ button{font-family:inherit;cursor:pointer}
       }).then(function (r) {
         dim.remove();
         if (r.ok || r.code === 'submitted') simple('제출이 끝났어요', '소중한 이야기 들려주셔서 고맙습니다.', true);
-        else if (r.code === 'closed') location.reload();
+        else if ((r.code === 'closed' || r.code === 'paused')) location.reload();
         else say(submitErr(r.code));
       }).catch(function (e) {
         dim.remove();
-        if (e && e.code === 'closed') return location.reload();
+        if (e && (e.code === 'closed' || e.code === 'paused')) return location.reload();
         say(e && e.code ? submitErr(e.code) : '제출하지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.');
       });
     });
