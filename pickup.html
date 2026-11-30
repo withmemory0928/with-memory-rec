@@ -28,9 +28,20 @@ h1{font-size:26px;line-height:1.45;font-weight:600;margin:16px 0 0}
 .fact b{font-weight:600;text-align:right}
 .chk{display:flex;align-items:flex-start;gap:16px;margin-top:32px;padding:16px;background:var(--cream);border-radius:8px;cursor:pointer;font-size:17px;font-weight:600}
 .chk input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--brown);flex:0 0 auto}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:24px;border-radius:8px;border:1px solid var(--brown);font-family:inherit;font-size:17px;font-weight:600;background:var(--brown);color:var(--white);cursor:pointer}
+button.btn,a.btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:24px;border-radius:999px;border:1px solid var(--brown);font-family:inherit;font-size:17px;font-weight:700;background:var(--brown);color:var(--white);cursor:pointer;box-shadow:0 6px 16px rgba(160,72,44,.25)}
+.btn:disabled{box-shadow:none}
+.btn.sub{box-shadow:none}
 .btn:hover{background:var(--brown-dk)}
 .btn:disabled{opacity:.4;cursor:default}
+.btn.sub{background:var(--white);color:var(--brown);text-decoration:none;margin-top:16px}
+.btn.sub:hover{background:var(--brown);color:var(--white)}
+.who{margin-top:32px;padding:16px;border:1px solid var(--line);border-radius:8px}
+.who + .who{margin-top:16px}
+.who .nm{font-size:20px;font-weight:600}
+.who .row{display:flex;gap:16px;margin-top:8px;font-size:16px}
+.who .row span{flex:0 0 auto;width:72px;color:var(--sub)}
+.who .row b{font-weight:600}
+.addr-note{margin-top:24px;font-size:16px}
 .note{font-size:15px;color:var(--sub);margin-top:16px}
 .err{color:var(--brown);font-size:16px;font-weight:600;margin-top:16px}
 .ck{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--brown);margin-bottom:8px}
@@ -42,18 +53,18 @@ h1{font-size:26px;line-height:1.45;font-weight:600;margin:16px 0 0}
 <div id="app">
   <p class="brand">WITH MEMORY</p>
 
-  <div id="loading"><h1>불러오는 중이에요</h1></div>
+  <div id="loading" class="ux-skw" role="status" aria-label="불러오는 중"><span class="ux-sk h"></span><span class="ux-sk l"></span><span class="ux-sk s"></span><span class="ux-sk b"></span><span class="ux-sk btn"></span><p>불러오는 중이에요. 처음 여는 데는 몇 초 걸릴 수 있어요.</p></div>
 
   <!-- 신청 전 -->
   <div id="ask" class="hide">
-    <h1>받으신 기록지를 다 쓰셨나요?</h1>
+    <h1 id="askH">받으신 기록지를 다 쓰셨나요?</h1>
     <p class="d">다 쓰신 기록지를 받으신 회수 봉투에 넣고 신청해 주세요.
-신청하시면 3영업일 안에 집배원이 가지러 갑니다.</p>
-    <div class="facts">
-      <div class="fact"><span>가지러 가는 곳</span><b id="place">-</b></div>
-    </div>
+신청하시면 3영업일 안에 집배원이 아래 주소로 가지러 갑니다.</p>
+    <div id="whoList"></div>
+    <p class="addr-note">주소가 다르거나 바뀌었으면 신청하기 전에 카카오톡 채널로 알려 주세요.</p>
+    <a class="btn sub" href="https://pf.kakao.com/_xhKgaX" target="_blank" rel="noopener">카카오톡 채널로 알리기</a>
     <label class="chk"><input type="checkbox" id="done"><span>기록지를 다 썼고 봉투에 넣었어요</span></label>
-    <button class="btn" id="go" type="button" disabled>회수 신청하기</button>
+    <button class="btn" id="go" type="button" disabled data-ux-lift>회수 신청하기</button>
     <p class="err hide" id="err"></p>
     <p class="note">가지러 가는 날이 정해지면 알림톡으로 알려 드리고, 그 전날 한 번 더 알려 드려요. 빈칸이 있어도 괜찮아요. 회수한 기록지는 모두 신청하신 분께 보내 드려요.</p>
   </div>
@@ -65,7 +76,7 @@ h1{font-size:26px;line-height:1.45;font-weight:600;margin:16px 0 0}
     <p class="d" id="endD"></p>
   </div>
 
-  <p class="foot">문의: 카카오톡 채널 ‘위드메모리’</p>
+  <p class="foot">문의: <a href="https://pf.kakao.com/_xhKgaX" target="_blank" rel="noopener" style="color:var(--brown)">카카오톡 채널 ‘위드메모리’</a></p>
 </div>
 
 <script>
@@ -93,8 +104,22 @@ h1{font-size:26px;line-height:1.45;font-weight:600;margin:16px 0 0}
     if (r.state === 'done') return end('기록지를 잘 받았어요', '소중한 기록 남겨 주셔서 고맙습니다. 결과물은 신청하신 분께 보내 드려요.', true);
     if (r.state === 'closed') return end('진행을 잠시 멈췄어요', '환불 신청을 받아 처리를 마칠 때까지 진행을 멈췄습니다. 문의는 카카오톡 채널로 해 주세요.');
     if (r.state === 'notyet') return end('아직 기록지를 보내기 전이에요', '기록지가 도착하면 알림톡으로 회수 신청 방법을 알려 드릴게요.');
-    if (r.state === 'open') { $('place').textContent = r.place || '정보 입력 때 정하신 곳'; return show('ask'); }
+    if (r.state === 'open') { drawWho(r); return show('ask'); }
     end('잠시 문제가 생겼어요', '1~2분 뒤 새로고침해 주세요. 계속 안 되면 카카오톡 채널로 알려 주세요.');
+  }
+
+  // ○○○님 / 주소 / 가지러 가는 곳 (분마다, 같은 주소면 한 칸)
+  function drawWho(r) {
+    var list = r.who && r.who.length ? r.who : [{ name: '', addr: '' }], box = $('whoList'); box.textContent = '';
+    if (list.length === 1 && list[0].name) $('askH').textContent = list[0].name + '님, 받으신 기록지를 다 쓰셨나요?';
+    list.forEach(function (w) {
+      var d = document.createElement('div'); d.className = 'who';
+      var add = function (cls, k, v) { var p = document.createElement('div'); p.className = cls; if (k) { var s = document.createElement('span'); s.textContent = k; p.appendChild(s); } var b = document.createElement('b'); b.textContent = v; p.appendChild(b); d.appendChild(p); };
+      if (w.name) { var n = document.createElement('div'); n.className = 'nm'; n.textContent = w.name + '님'; d.appendChild(n); }
+      add('row', '주소', w.addr || '정보 입력 때 적으신 주소');
+      add('row', '두는 곳', r.place || '정보 입력 때 정하신 곳');
+      box.appendChild(d);
+    });
   }
 
   $('done').addEventListener('change', function () { $('go').disabled = !this.checked; $('err').classList.add('hide'); });
