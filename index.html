@@ -177,6 +177,13 @@ button{font-family:inherit;cursor:pointer}
       var card = el('div', 'card'); card.appendChild(el('b', '', '이렇게 이어져요')); card.appendChild(el('br'));
       card.appendChild(document.createTextNode('남겨 주신 이야기는 속지로 정리해 ' + (info && info.name ? info.name + '님께' : '신청하신 분께') + ' 보내 드려요.'));
       w.appendChild(card);
+      if (info && info.pickup) {   // 손글씨 기록지가 있는 분: 제출을 마친 뒤 회수 신청으로 (약관 제9조 제3항)
+        w.appendChild(el('p', 'd', '손글씨 기록지도 다 쓰셨다면 회수를 신청해 주세요.'));
+        var pk = el('a', 'btn', '기록지 회수 신청하기');
+        pk.href = 'pickup.html?k=' + encodeURIComponent(info.pickup);
+        pk.style.cssText = 'display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:16px';
+        w.appendChild(pk);
+      }
     }
     app.appendChild(w);
     window.scrollTo(0, 0);
