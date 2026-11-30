@@ -59,7 +59,7 @@ input[type=date].in{line-height:50px}
 .stack>*+*{margin-top:8px}
 .row2{display:flex;gap:8px}
 .row2 .in{flex:1;min-width:0}
-.btn-s{flex:none;height:50px;padding:0 16px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:15px;font-weight:500}
+.btn-s{flex:none;height:50px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:15px;font-weight:500}
 .btn-s:hover{border-color:var(--accent);color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips.col{flex-direction:column;align-items:flex-start}
@@ -101,8 +101,8 @@ input[type=date].in{line-height:50px}
 .before .foot{border-top:1px dashed var(--line2);padding-top:12px;font-size:13.5px;color:var(--accent)}
 
 /* 질문 고르기 */
-.wmf-ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 14px;padding:4px;border-radius:12px;background:var(--soft)}
-.wmf-ptabs button{min-height:44px;border:0;border-radius:9px;background:none;font-size:14.5px;font-weight:600;color:var(--mute)}
+.wmf-ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 14px;padding:4px;border-radius:999px;background:var(--soft)}
+.wmf-ptabs button{min-height:44px;border:0;border-radius:999px;background:none;font-size:14.5px;font-weight:600;color:var(--mute)}
 .wmf-ptabs button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .wmf-ptabs button.ok:after{content:' ✓';color:var(--accent)}
 .wmf-pwho{margin:0 0 12px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:14.5px}
@@ -219,7 +219,7 @@ body{background:#FFFFFF}
 .st-foot{position:sticky;bottom:0;z-index:20;background:#FFFFFF;margin:16px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
 .st-msg{white-space:pre-line;font-size:15px;line-height:1.6;font-weight:600;color:var(--accent);background:#FBF5EE;border-radius:8px;padding:12px 16px;margin:0 0 12px}
 .st-row{display:flex;gap:8px}
-.st-btn{flex:1;height:56px;border-radius:8px;border:1px solid var(--accent);background:#FFFFFF;color:var(--accent);font-size:17px;font-weight:600}
+.st-btn{flex:1;height:56px;border-radius:999px;border:1px solid var(--accent);background:#FFFFFF;color:var(--accent);font-size:17px;font-weight:600}
 .st-btn.main{background:var(--accent);color:#FFFFFF}
 .st-btn.main:active{background:var(--accent-h)}
 .st-btn:disabled{opacity:.4}
@@ -261,7 +261,7 @@ body{background:#FFFFFF}
     <!-- 1. 상품 확인 -->
     <section class="card">
       <h2 class="sec-h"><span class="n">1</span>상품 확인</h2>
-      <p class="sec-d">구매하신 상품과 이번에 작성하는 편을 확인해 주세요.</p>
+      <p class="sec-d">구매하신 상품과 질문 수를 확인해 주세요.</p>
 
       <div class="fld" data-k="o">
         <span class="lb">주문번호</span>
@@ -1468,7 +1468,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     $('#hArches').innerHTML = arch + (two ? arch : '');
     $('#hTitle').textContent = S.people ? (two ? '부모님 두 분' : '부모님 한 분') : '부모님';
     $('#hSub').textContent = !S.people ? '부모님의 이야기를 한 권에 담아요' : two ? '아버지와 어머니, 두 분의 이야기를 한 분에 한 권씩 담아요' : '아버지 또는 어머니, 한 분의 이야기를 한 권에 담아요';
-    var tags = S.ed ? '<span class="tag' + (S.eds === 5 ? ' on' : '') + '">' + edName() + '</span><span class="tag">질문 ' + (20 * S.eds) + '가지</span>' : '<span class="tag">작성하는 편을 골라 주세요</span>';
+    var tags = S.ed ? '<span class="tag' + (S.eds === 5 ? ' on' : '') + '">' + edName() + '</span><span class="tag">질문 ' + (20 * S.eds) + '가지</span>' : '<span class="tag">주문번호를 확인해 주세요</span>';
     $('#hTags').innerHTML = tags;
     var b1 = S.ed === 1 && S.people;
     show('#bot1', b1);
@@ -1885,7 +1885,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       return;
     }
     if (ST.cur === 0 && !(S.people && S.ed)) {
-      ST.msg.textContent = !S.people ? '부모님 인원을 골라 주세요.' : '작성하는 편을 골라 주세요.'; ST.msg.hidden = false; return;
+      ST.msg.textContent = !S.people ? '부모님 인원을 골라 주세요.' : '주문번호를 확인해 주세요.'; ST.msg.hidden = false; return;
     }
     $$('.bad').forEach(function (el) { if (stepOfEl(el) === ST.cur) el.classList.remove('bad'); });
     var E = collect().E.filter(function (x) { return stepOfKey(x[0]) === ST.cur; });
