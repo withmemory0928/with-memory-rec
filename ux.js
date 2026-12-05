@@ -54,7 +54,7 @@
       el.classList.add('ux-in');
       setTimeout(function () { el.style.transitionDelay = ''; }, 1200);
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }) : null;
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0 }) : null;   // threshold 0: 화면보다 몇 배 긴 블록(질문 50장)도 조금만 보이면 나타남, 0.05면 영영 안 나타남
   function tag() {
     document.querySelectorAll(LIFT).forEach(function (el) { el.classList.add('ux-lift'); });
     if (!io) return;
