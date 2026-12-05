@@ -180,7 +180,7 @@ input[type=date].in{line-height:50px}
 .wmf-sheet-top b{font-size:15px;color:var(--accent)}
 @media (max-width:819px){
   .wmf-pick-l.open{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:78vh;overflow:auto;border-radius:16px 16px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgba(43,38,34,.35)}
-  .wmf-pick-l.open .wmf-sheet-top{display:flex}
+  .wmf-pick-l.open .wmf-sheet-top{display:flex;position:sticky;top:-16px;z-index:2;margin:-16px -16px 12px;padding:16px 16px 12px;background:var(--soft);border-bottom:1px solid var(--line)}   /* 창을 내려도 몇 번째 장·닫기는 늘 위에 */
 }
 .wmf-slot{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid transparent;border-radius:8px;font-size:14.5px;line-height:1.6}
 .wmf-slot+.wmf-slot{margin-top:4px}
