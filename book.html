@@ -280,7 +280,8 @@ button{font:inherit;color:inherit}
   function build(d) {
     D = d;
     var call = d.call || '';
-    var title = (call || '부모님') + '의 이야기';
+    D.callOr = call || (d.kid ? '엄마·아빠' : '부모님');   // 부르는 말이 비었을 때 (아이에게 상품은 엄마·아빠)
+    var title = D.callOr + '의 이야기';
     var sign = call ? '— ' + call + '가' : '';
     var qItems = d.items.filter(function (it) { return it.k === 'q'; });
     var photoN = d.items.filter(function (it) { return it.k === 'p'; }).length;
@@ -332,7 +333,7 @@ button{font:inherit;color:inherit}
     var h = Math.floor(voiceSec / 3600), mnt = Math.round((voiceSec % 3600) / 60);
     end.innerHTML = '<div class="qno">마지막 쪽</div><h2 style="margin-top:10px">' + qItems.length + '개의 이야기를 모두 채웠어요</h2>' +
       '<div class="stat"><div><b>' + qItems.length + '</b><span>질문</span></div><div><b>' + (voiceSec ? (h ? h + '시간 ' : '') + mnt + '분' : '-') + '</b><span>목소리</span></div><div><b>' + photoN + '</b><span>사진</span></div></div>' +
-      '<p>이 책은 집에 있는 책과 같은 내용이에요. 휴대폰에서는 ' + esc(call || '부모님') + ' 목소리를 바로 들을 수 있어요.</p>' + pdfBox() +
+      '<p>이 책은 집에 있는 책과 같은 내용이에요. 휴대폰에서는 ' + esc(D.callOr) + ' 목소리를 바로 들을 수 있어요.</p>' + pdfBox() +
       '<p class="small">' + (d.until ? '열람 기간: ' + esc(d.until) + '까지. 기간이 끝나면 웹책과 담긴 자료는 삭제돼요. 끝나기 한 달 전에 연장 방법을 알림톡으로 알려 드려요.<br>' : '') +
       '주소와 비밀번호는 가족에게만 전해 주세요.<br>' + CONTACT + '</p>';
     addPage(end, 'end');
@@ -368,7 +369,7 @@ button{font:inherit;color:inherit}
     b.disabled = true; msg.textContent = 'PDF를 받는 중이에요. 잠시만 기다려 주세요…';
     fileUrl(D.pdf).then(function (url) {
       var a = document.createElement('a');
-      a.href = url; a.download = '위드메모리_' + ((D.call || '부모님') + '의 이야기') + '.pdf';
+      a.href = url; a.download = '위드메모리_' + (D.callOr + '의 이야기') + '.pdf';
       document.body.appendChild(a); a.click(); a.remove();
       msg.textContent = '내려받았어요. 휴대폰의 \'파일\' 또는 \'다운로드\'에서 찾을 수 있어요.';
     }).catch(function () { msg.textContent = DEMO ? '예시에는 PDF가 없어요.' : '받지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; })
@@ -423,7 +424,7 @@ button{font:inherit;color:inherit}
       if (el.dataset.busy) return; el.dataset.busy = '1';
       var i = el.dataset.img != null ? el.dataset.img : el.dataset.hand, hand = el.dataset.hand != null;
       fileUrl(i).then(function (url) {
-        var img = new Image(); img.src = url; img.alt = hand ? '손글씨 원본' : '부모님이 고른 사진';
+        var img = new Image(); img.src = url; img.alt = hand ? '손글씨 원본' : D.kid ? '직접 고르신 사진' : '부모님이 고른 사진';
         if (hand) img.className = 'hand-img';
         el.replaceWith(img);
       }).catch(function () { el.textContent = DEMO ? (hand ? '예시에는 손글씨 이미지가 없어요' : '예시에는 사진이 없어요') : '불러오지 못했어요. 쪽을 다시 열어 주세요'; delete el.dataset.busy; });

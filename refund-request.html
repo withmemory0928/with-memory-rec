@@ -106,9 +106,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
     <select id="reason" aria-label="사유">
       <option value="">고르지 않음</option>
       <option>일정이 맞지 않아요</option>
-      <option>부모님이 원하지 않으세요</option>
-      <option>부모님께 사정이 생겼어요</option>
-      <option>부모님께서 돌아가셨어요</option>
+      <option data-k="refuse">부모님이 원하지 않으세요</option>
+      <option data-k="trouble">부모님께 사정이 생겼어요</option>
+      <option data-k="death">부모님께서 돌아가셨어요</option>
       <option>서비스가 기대와 달라요</option>
       <option>기타</option>
     </select>
@@ -166,9 +166,35 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
     });
   });
   $('reason').addEventListener('change', function () {
-    $('deathNote').style.display = this.value === '부모님께서 돌아가셨어요' ? 'block' : 'none';     
-    $('refuseNote').style.display = this.value === '부모님이 원하지 않으세요' ? 'block' : 'none';
+    var k = this.options[this.selectedIndex].getAttribute('data-k');
+    $('deathNote').style.display = k === 'death' ? 'block' : 'none';
+    $('refuseNote').style.display = k === 'refuse' ? 'block' : 'none';
   });
+
+  // 부모님께 / 아이에게: 성함·번호를 다 쓰면 주문을 조회해 사유 문구를 상품에 맞춤(서버 환불신청.js RF_REASONS와 같은 글자)
+  var KIND = {
+    p: { refuse: '부모님이 원하지 않으세요', trouble: '부모님께 사정이 생겼어요', death: '부모님께서 돌아가셨어요',
+      note: '부모님이 동의 페이지에서 필수 동의(1~4번)를 하지 않으셨다면' },
+    a: { refuse: '배우자분이 원하지 않으세요', trouble: '답하시는 분께 사정이 생겼어요', death: '답하시는 분께서 돌아가셨어요',
+      note: '배우자분이 동의 페이지에서 필수 동의를 하지 않으셨다면' }
+  };
+  var refuseRest = $('refuseNote').textContent.replace(KIND.p.note, '');
+  function setKind(kid) {
+    var t = kid ? KIND.a : KIND.p;
+    ['refuse', 'trouble', 'death'].forEach(function (k) { document.querySelector('#reason option[data-k="' + k + '"]').textContent = t[k]; });
+    $('refuseNote').textContent = t.note + refuseRest;
+  }
+  var lastKey = '';
+  function lookKind() {
+    var n = $('name').value.trim(), ph = $('phone').value.replace(/\D/g, '');
+    if (!n || !/^01\d{8,9}$/.test(ph) || n + ph === lastKey) return;
+    lastKey = n + ph;
+    post({ action: 'refundkind', name: n, phone: ph }, 10000)
+      .then(function (r) { if (r && typeof r.kid === 'boolean') setKind(r.kid); })
+      .catch(function () {});
+  }
+  $('name').addEventListener('change', lookKind);
+  $('phone').addEventListener('input', lookKind);
 
   function showErr(msg, el) {
     var e = $('err');

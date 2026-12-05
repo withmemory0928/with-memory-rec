@@ -74,7 +74,7 @@ h2{font-size:17px;margin-bottom:8px}
       <li>받을 수 있는 기간이 지나면 이 페이지는 열리지 않습니다. 받은 파일은 휴대폰이나 컴퓨터에 따로 보관해 주세요.</li>
       <li>아이폰은 <b>파일</b> 앱의 '다운로드' 폴더에, 안드로이드는 '다운로드' 폴더에 저장됩니다.</li>
       <li>.webm 파일이 재생되지 않으면 VLC 같은 재생 앱으로 열어 주세요.</li>
-      <li>부모님이 녹음 파일 전달에 동의하지 않으신 경우 녹음은 들어 있지 않습니다.</li>
+      <li id="consentLi">부모님이 녹음 파일 전달에 동의하지 않으신 경우 녹음은 들어 있지 않습니다.</li>
       <li>문의: 카카오톡 채널 @위드메모리 (평일 09:00~18:00)</li>
     </ul>
   </section>
@@ -119,6 +119,7 @@ h2{font-size:17px;margin-bottom:8px}
     $('#dlSk').classList.add('hide');
     $('#sub').textContent = (data.edition ? data.edition + '편 · ' : '') + '파일 ' + files.length + '개' +
       (data.until ? '\n' + data.until + ' 23:59까지 받을 수 있습니다.' : '\n택배를 받으신 날부터 7일째 되는 날 23:59까지 받을 수 있습니다.');
+    if (data.kid) $('#consentLi').textContent = '배우자분이 녹음 파일 전달에 동의하지 않으신 경우 그 녹음은 들어 있지 않습니다.';   // 아이에게 상품
     $('#info').classList.remove('hide');
     if (!files.length) { $('#list').innerHTML = '<section class="card"><p>받을 수 있는 파일이 아직 없습니다. 카카오톡 채널 @위드메모리로 문의해 주세요.</p></section>'; return; }
     $('#all').classList.remove('hide');
