@@ -1289,8 +1289,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       var put = function (id, v) { var el = $('#' + id); if (!el || !v || el.value.trim()) return; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
       put('applicantName', c.applicant);
       var p = c.parents || [];
-      if (p[0]) { put('p1Name', p[0].name); put('p1Phone', p[0].phone); }
-      if (p[1]) { put('p2Name', p[1].name); put('p2Phone', p[1].phone); }
+      if (S.kid) {   // 아이에게: 1번은 신청하신 분 본인(신청자 칸에서 채움), 배우자는 동의 명단에서 신청자 번호가 아닌 분
+        var sp = p.filter(function (x) { return digits(x.phone) !== ph; })[0];
+        if (sp && S.people === 2) { put('p2Name', sp.name); put('p2Phone', sp.phone); }
+      } else {
+        if (p[0]) { put('p1Name', p[0].name); put('p1Phone', p[0].phone); }
+        if (p[1]) { put('p2Name', p[1].name); put('p2Phone', p[1].phone); }
+      }
       if (p.length) toast('동의 때 적어 주신 성함과 번호를 채웠어요.');
     });
   }
