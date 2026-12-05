@@ -101,6 +101,13 @@ input[type=date].in{line-height:50px}
 .before .foot{border-top:1px dashed var(--line2);padding-top:12px;font-size:13.5px;color:var(--accent)}
 
 /* 질문 고르기 */
+#qSkel{display:none}
+#secQ.skel>:not(#qSkel){display:none}
+#secQ.skel #qSkel{display:block}
+.sk{display:block;border-radius:8px;background:linear-gradient(90deg,var(--soft) 25%,#EFE8E0 50%,var(--soft) 75%);background-size:200% 100%;animation:sk 1.2s linear infinite;margin:0 0 16px}
+.sk-h{width:70%;height:32px}.sk-tab{height:48px;border-radius:999px}.sk-l{width:40%;height:18px;margin-bottom:8px}.sk-in{height:50px}.sk-box{height:120px}.sk-card{height:72px;margin-bottom:8px}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 .wmf-ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 14px;padding:4px;border-radius:999px;background:var(--soft)}
 .wmf-ptabs button{min-height:44px;border:0;border-radius:999px;background:none;font-size:14.5px;font-weight:600;color:var(--mute)}
 .wmf-ptabs button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -154,6 +161,7 @@ input[type=date].in{line-height:50px}
 .wmf-own-w .in{height:44px;font-size:15px}
 .wmf-btn-s{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:14px;font-weight:500;white-space:nowrap;flex:none}
 .wmf-btn-s:hover{border-color:var(--accent);color:var(--accent)}
+.wmf-btn-s.primary:hover{background:var(--accent-h);border-color:var(--accent-h);color:#fff}   /* 휴대폰은 누른 뒤 hover가 남아 갈색 위 갈색 글씨가 되던 것 */
 .wmf-btn-t{background:none;border:0;color:var(--mute);font-size:13.5px;padding:0 4px 0 12px;text-decoration:underline;text-underline-offset:3px}
 .wmf-bar{margin:0 0 16px;flex-wrap:nowrap}
 #wClear{min-width:7.5em;white-space:nowrap}
@@ -1258,20 +1266,26 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   }
   // 2편부터: 신청자 연락처가 맞으면 지난 편 부모님 성함을 받아 와 페이지에 표시
   function fetchNames() {
-    if (S.ed <= 1 || !S.o) return;
+    if (S.ed <= 1 || !S.o) return null;
     var ph = digits(val('applicantPhone'));
-    if (!okPhone(ph) || S.namesFor === S.o + '|' + ph) return;
+    if (!okPhone(ph)) return null;
+    if (S.namesFor === S.o + '|' + ph) return S.namesP;
     S.namesFor = S.o + '|' + ph;
-    lookup(S.o, ph).then(function (r) { if (r && r.found && r.names) { S.pnames = r.names; pageUI(); partLabels(); } });
+    return S.namesP = lookup(S.o, ph).then(function (r) {
+      if (!r) { S.namesFor = ''; return; }   // 통신 실패면 다음에 다시
+      if (r.found && r.names) { S.pnames = r.names; pageUI(); partLabels(); }
+    });
   }
   // 1편: 신청자 연락처가 주문과 맞으면 동의 페이지에 적은 신청자 성함·부모님 성함·번호를 빈 칸에 채움 (다시 적지 않게)
   function fetchConsent() {
-    if (S.ed !== 1 || !S.o) return;
+    if (S.ed !== 1 || !S.o) return null;
     var ph = digits(val('applicantPhone'));
-    if (!okPhone(ph) || S.cpFor === S.o + '|' + ph) return;
+    if (!okPhone(ph)) return null;
+    if (S.cpFor === S.o + '|' + ph) return S.cpP;
     S.cpFor = S.o + '|' + ph;
-    lookup(S.o, ph).then(function (r) {
-      var c = r && r.found && r.cp; if (!c) return;
+    return S.cpP = lookup(S.o, ph).then(function (r) {
+      if (!r) { S.cpFor = ''; return; }   // 통신 실패면 다음에 다시
+      var c = r.found && r.cp; if (!c) return;
       var put = function (id, v) { var el = $('#' + id); if (!el || !v || el.value.trim()) return; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
       put('applicantName', c.applicant);
       var p = c.parents || [];
@@ -1994,7 +2008,28 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       if (moved) window.scrollTo(0, 0); else if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    if (ST.cur === 1) {
+      var w = [fetchConsent(), fetchNames()].filter(Boolean);
+      if (w.length) {
+        stepGo(2); skel(true);
+        var end = function () { skel(false); };
+        // shortcut: 8초가 넘으면 빈 칸인 채로 보여 줌(직접 적으면 됨)
+        Promise.race([Promise.all(w), new Promise(function (r) { setTimeout(r, 8000); })]).then(end, end);
+        return;
+      }
+    }
     stepGo(ST.cur + 1);
+  }
+  function skel(on) {
+    var q = $('#secQ'), k = $('#qSkel');
+    if (on && !k) {
+      k = document.createElement('div'); k.id = 'qSkel'; k.setAttribute('aria-hidden', 'true');
+      k.innerHTML = '<i class="sk sk-h"></i><i class="sk sk-tab"></i><i class="sk sk-l"></i><i class="sk sk-in"></i><i class="sk sk-l"></i><i class="sk sk-in"></i><i class="sk sk-box"></i><i class="sk sk-card"></i><i class="sk sk-card"></i>';
+      q.insertBefore(k, q.firstChild);
+    }
+    q.classList.toggle('skel', on);
+    q.setAttribute('aria-busy', on ? 'true' : 'false');
+    ST.next.disabled = on; ST.prev.disabled = on;
   }
 
   init();
