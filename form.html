@@ -1984,13 +1984,14 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var E = collect().E.filter(function (x) { return stepOfKey(x[0]) === ST.cur; });
     if (E.length) {
       var pg = 0; E.forEach(function (x) { if (!pg && x[2]) pg = x[2]; });
-      if (pg && ST.cur === 2 && pg !== S.cur) goPage(pg, false);
+      var moved = pg && ST.cur === 2 && pg !== S.cur;   // 다음 부모님(배우자) 차례로 넘어가면 그 화면 맨 위부터
+      if (moved) goPage(pg, false);
       var first = null;
       E.forEach(function (x) { if (x[2] && x[2] !== S.cur) return; var el = setBad(x[0], x[1]); if (!first && el && el.offsetParent) first = el; });
       var seen = {}, msgs = E.map(function (x) { return x[1]; }).filter(function (m) { return !seen[m] && (seen[m] = 1); });
       ST.msg.textContent = msgs.length === 1 ? msgs[0] : msgs.slice(0, 3).map(function (m) { return '· ' + m; }).join('\n');
       ST.msg.hidden = false;
-      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (moved) window.scrollTo(0, 0); else if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     stepGo(ST.cur + 1);
