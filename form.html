@@ -1564,7 +1564,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   // 한 번에 배송: 주문 하나에 한 번 입력. 편을 고르지 않고 주문의 질문 수를 보여 줌
   function renderEd() {
     var dn = S.locked && S.done.indexOf(S.ed) > -1;
-    $('#edChips').innerHTML = S.locked && S.ed ? '<label class="chip"><input type="radio" name="ed" value="' + S.ed + '" checked disabled><span>' + edName() + ' · 질문 ' + (20 * S.eds) + '가지</span></label>' : '';
+    $('#edChips').innerHTML = S.locked && S.ed ? '<div class="locked">' + edName() + ' · 질문 ' + (20 * S.eds) + '가지</div>' : '';
     $('#edHelp').textContent = !S.locked ? '주문번호를 확인하면 질문 수가 정해져요. 알림톡으로 받으신 링크로 열어 주세요.'
       : dn ? '이 주문은 이미 접수되었어요. 고칠 내용이 있으면 카카오톡 채널로 알려 주세요.'
       : '질문 ' + (20 * S.eds) + '가지를 한 번에 고르고, 시작일에 한 번에 보내 드려요.';
