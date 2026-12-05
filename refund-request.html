@@ -48,6 +48,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 #orderCard[hidden]{display:none}
 .notice{display:none;font-size:13px;color:#4A3F38;background:var(--soft);border-radius:10px;padding:11px 13px;margin-top:10px}
 .note{font-size:12.5px;color:var(--sub);margin:10px 2px 0}
+#lookBtn{display:block;width:100%;height:48px;margin-top:16px;border:1px solid var(--accent);border-radius:999px;background:#fff;color:var(--accent);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#lookBtn:hover{background:var(--accent);color:#fff}
+#lookBtn:disabled{opacity:.4}
+#lookMsg{margin:12px 0 0}
 #btn{display:block;width:100%;height:56px;margin-top:18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(156,74,43,.25)}
 #btn:hover{background:var(--accent-hover)}
 #btn:disabled{opacity:.6;box-shadow:none}
@@ -92,6 +96,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
     <input type="text" id="name" autocomplete="name" maxlength="30" placeholder="예: 김민지">
     <label class="fl" for="phone">휴대폰 번호</label>
     <input type="tel" id="phone" inputmode="numeric" maxlength="13" placeholder="예: 010-1234-5678" autocomplete="tel">
+    <button type="button" id="lookBtn">주문 조회하기</button>
+    <p class="hint" id="lookMsg" hidden></p>
   </div>
 
   <div class="card" id="orderCard" hidden>
@@ -201,16 +207,29 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
       });
     });
   }
+  // 성함·번호를 넣고 '주문 조회하기'를 눌러야 신청 목록이 나옴. 바꾸면 다시 조회 (2026-12-06 사장님)
+  function key() { return $('name').value.trim() + '|' + $('phone').value.replace(/\D/g, ''); }
+  function say(t) { $('lookMsg').textContent = t; $('lookMsg').hidden = !t; }
   function lookKind() {
     var n = $('name').value.trim(), ph = $('phone').value.replace(/\D/g, '');
-    if (!n || !/^01\d{8,9}$/.test(ph) || n + ph === lastKey) return;
-    lastKey = n + ph;
-    post({ action: 'refundkind', name: n, phone: ph }, 10000)
-      .then(function (r) { ORDERS = (r && r.orders) || []; drawOrders(); })
-      .catch(function () {});
+    if (!n) { showErr('성함을 입력해 주세요.', $('name')); return; }
+    if (!/^01\d{8,9}$/.test(ph)) { showErr('휴대폰 번호를 확인해 주세요.', $('phone')); return; }
+    $('err').style.display = 'none';
+    var lb = $('lookBtn'), k = key();
+    lb.disabled = true; lb.textContent = '조회하는 중입니다…'; say('');
+    post({ action: 'refundkind', name: n, phone: ph }, 15000)
+      .then(function (r) {
+        if (k !== key()) return;
+        ORDERS = (r && r.orders) || []; lastKey = k; drawOrders();
+        say(ORDERS.length ? '' : '이 성함과 번호로 찾은 신청이 없어요. 결제하실 때 쓰신 성함과 번호인지 확인해 주세요. 그래도 접수하시면 확인한 뒤 연락드려요.');
+      })
+      .catch(function () { say('조회하지 못했어요. 다시 눌러 주세요.'); })
+      .then(function () { lb.disabled = false; lb.textContent = '주문 조회하기'; });
   }
-  $('name').addEventListener('change', lookKind);
-  $('phone').addEventListener('input', lookKind);
+  $('lookBtn').addEventListener('click', lookKind);
+  function reset() { if (!lastKey || key() === lastKey) return; lastKey = ''; ORDERS = []; drawOrders(); say(''); }
+  $('name').addEventListener('input', reset);
+  $('phone').addEventListener('input', reset);
 
   function showErr(msg, el) {
     var e = $('err');
@@ -221,6 +240,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
   function check(d) {
     if (!d.name) return { msg: '성함을 입력해 주세요.', el: $('name') };
     if (!/^01\d{8,9}$/.test(d.phone.replace(/\D/g, ''))) return { msg: '휴대폰 번호를 확인해 주세요.', el: $('phone') };
+    if (key() !== lastKey) return { msg: '성함과 번호를 넣고 주문 조회하기를 눌러 주세요.', el: $('lookBtn') };
     if (ORDERS.length > 1 && !d.pick) return { msg: '환불하실 신청을 골라 주세요.', el: $('orderCard') };
     if (!d.scope) return { msg: '어떻게 환불받으실지 골라 주세요.', el: $('scopeCard') };
     if (d.scope === 'one' && !d.who) return { msg: '해지하실 분의 성함을 적어 주세요.', el: $('who') };
