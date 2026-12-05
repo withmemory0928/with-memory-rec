@@ -243,7 +243,12 @@ body{background:#FFFFFF}
 .st-prog{height:4px;background:#FBF5EE;margin:0 24px;border-radius:2px;overflow:hidden}
 .st-prog i{display:block;height:100%;width:20%;background:var(--accent);border-radius:2px;transition:width .3s}
 .st-foot{position:sticky;bottom:0;z-index:20;background:#FFFFFF;margin:16px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
-.st-msg{white-space:pre-line;font-size:15px;line-height:1.6;font-weight:600;color:var(--accent);background:#FBF5EE;border-radius:8px;padding:12px 16px;margin:0 0 12px}
+.st-msg ul{margin:0;padding:0;list-style:none}
+.st-msg li{position:relative;padding-left:14px;font-weight:500}
+.st-msg li::before{content:'';position:absolute;left:0;top:.75em;width:5px;height:5px;border-radius:50%;background:currentColor}
+.st-msg li+li{margin-top:12px}
+.st-msg li b{display:block;font-weight:700}
+.st-msg{word-break:keep-all;white-space:pre-line;font-size:15px;line-height:1.6;font-weight:600;color:var(--accent);background:#FBF5EE;border-radius:8px;padding:12px 16px;margin:0 0 12px}
 .st-row{display:flex;gap:8px}
 .st-btn{flex:1;height:56px;border-radius:999px;border:1px solid var(--accent);background:#FFFFFF;color:var(--accent);font-size:17px;font-weight:600}
 .st-btn.main{background:var(--accent);color:#FFFFFF}
@@ -1243,7 +1248,6 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var gate = two && S.cur === pl[0];   // 두 분 모두 하는 편: 첫 페이지에서는 다음 버튼만
     show('#pNav', two);
     show('#pNext', gate); show('#pPrev', !gate);
-    show('#secMore', !gate); show('#secAgree', !gate); show('#submitBtn', !gate);
   }
   var copyArmed = false;
   function copyFirst() {
@@ -1782,7 +1786,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       if (f < S.n || nm) E.push(['q', who + (f < S.n ? '질문 ' + (S.n - f) + '개를 더 담아 주세요. ' : '') + (nm ? '방법을 고르지 않은 장이 ' + nm + '개 있어요.' : ''), pi]);
       if (!toneDone(x)) E.push(['tone', who + '말투(존댓말·반말)와 부르는 말을 골라 주세요.', pi]);
       var hn = x.M.filter(function (m) { return m === '손글씨'; }).length + (S.photoM === '손글씨' ? photoEds() : 0);   // 손글씨는 0장 또는 사진 장 포함 15장(이어서 신청 질문 장 수의 절반) 이상 — 약관 제4조 제3항
-      if (hn && hn * 2 < S.handMin) E.push(['q', who + '손글씨로 답하시려면 사진 장을 포함해 ' + (S.handMin / 2) + '장 이상을 손글씨로 골라 주세요. 지금은 ' + hn + '장이에요.', pi]);
+      if (hn && hn * 2 < S.handMin) E.push(['q', who + '손글씨는 ' + (photoEds() ? '사진 장을 포함해 ' : '') + (S.handMin / 2) + '장 이상 골라 주세요. 지금은 ' + hn + '장이에요.', pi]);
       if (pi === p[0] && photoEds() && !S.photoM) E.push(['q', '사진 장의 방법(녹음·손글씨)을 골라 주세요.', pi]);
       var list = [];
       for (var s = 0; s < S.n / 2; s++) list.push({ m: x.M[s], f: x.Q[2 * s], b: x.Q[2 * s + 1] });
@@ -2020,7 +2024,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       var first = null;
       E.forEach(function (x) { if (x[2] && x[2] !== S.cur) return; var el = setBad(x[0], x[1]); if (!first && el && el.offsetParent) first = el; });
       var seen = {}, msgs = E.map(function (x) { return x[1]; }).filter(function (m) { return !seen[m] && (seen[m] = 1); });
-      ST.msg.textContent = msgs.length === 1 ? msgs[0] : msgs.slice(0, 3).map(function (m) { return '· ' + m; }).join('\n');
+      // '누구: 내용'은 누구마다 한 묶음(이름 굵게 한 줄 + 내용 줄마다), 여러 묶음은 점 목록으로
+      var grp = [];
+      msgs.slice(0, 4).forEach(function (m) {
+        var w = /^([^:]{1,12}): ([\s\S]*)$/.exec(m), k = w ? w[1] : '', t = w ? w[2] : m, g = grp[grp.length - 1];
+        if (g && k && g.k === k) g.t.push(t); else grp.push({ k: k, t: [t] });
+      });
+      ST.msg.innerHTML = '<ul>' + grp.map(function (g) { return '<li>' + (g.k ? '<b>' + esc(g.k) + '</b>' : '') + g.t.map(function (t) { return esc(t).replace(/\. /g, '.<br>').replace('않은 장이 ', '않은 장이<br>'); }).join('<br>') + '</li>'; }).join('') + '</ul>';
       ST.msg.hidden = false;
       if (moved) window.scrollTo(0, 0); else if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
