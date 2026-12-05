@@ -161,7 +161,7 @@ input[type=date].in{line-height:50px}
 .wmf-own-w .in{height:44px;font-size:15px}
 .wmf-btn-s{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:14px;font-weight:500;white-space:nowrap;flex:none}
 .wmf-btn-s:hover{border-color:var(--accent);color:var(--accent)}
-.wmf-btn-s.primary:hover{background:var(--accent-h);border-color:var(--accent-h);color:#fff}   /* 휴대폰은 누른 뒤 hover가 남아 갈색 위 갈색 글씨가 되던 것 */
+.wmf-btn-s.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}   /* 눌러도 색은 그대로(휴대폰은 hover가 남아 갈색 글씨가 되던 것도 막음) */
 .wmf-btn-t{background:none;border:0;color:var(--mute);font-size:13.5px;padding:0 4px 0 12px;text-decoration:underline;text-underline-offset:3px}
 .wmf-bar{margin:0 0 16px;flex-wrap:nowrap}
 #wClear{min-width:7.5em;white-space:nowrap}
@@ -411,7 +411,7 @@ body{background:#FFFFFF}
             <div class="wmf-own-w"><input type="text" class="in" id="wOwn" maxlength="80" placeholder="직접 쓰기: 여쭙고 싶은 질문" enterkeyhint="done"><button type="button" class="wmf-btn-s" id="wOwnAdd">담기</button></div>
           </div>
           <div>
-            <div class="wmf-row wmf-bar"><b class="wmf-count" id="wCount">0 / 20</b><span><button type="button" class="wmf-btn-s primary" id="wFillAll">빈 칸 골고루 채우기</button><button type="button" class="wmf-btn-t" id="wClear">모두 비우기</button></span></div>
+            <div class="wmf-row wmf-bar"><b class="wmf-count" id="wCount">0 / 20</b><span><button type="button" class="wmf-btn-s primary" id="wFillAll" data-ux="off">빈 칸 골고루 채우기</button><button type="button" class="wmf-btn-t" id="wClear">모두 비우기</button></span></div>
             <div class="wmf-all"><b>모든 장을 같은 방법으로</b><span class="wmf-sheet-m"><button type="button" data-all="녹음">녹음</button><button type="button" data-all="손글씨">손글씨</button></span></div>
             <p class="wmf-legend"><b>녹음</b> 링크를 열어 직접 녹음해요. 스마트폰이 어려우시면 신청하신 분 휴대폰으로 함께 녹음하셔도 돼요.<br><b>손글씨</b> 기록지를 우편으로 보내 드려요.</p>
             <div class="wmf-board" id="wBoard"></div>
