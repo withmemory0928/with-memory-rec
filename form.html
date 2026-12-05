@@ -115,7 +115,7 @@ input[type=date].in{line-height:50px}
 .wmf-tone{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .wmf-tone-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .wmf-tone-r b{flex:0 0 64px;font-size:14px}
-.wmf-tone-r .wmf-sheet-m{gap:8px}
+.wmf-tone-r .wmf-sheet-m{flex:1;justify-content:center;gap:8px}
 /* 네 버튼 모두 '존댓말' 버튼 폭(좌우 31px)으로 같게, 2글자·5글자도 (2026-12-06 사장님이 정한 값) */
 .wmf-tone-r .wmf-sheet-m button{min-height:30px;font-size:14px;padding:0 8px;width:calc(3em + 62px);min-width:0}
 .wmf-tone-ex{margin:4px 0 0;font-size:13.5px;color:var(--mute);line-height:1.6}
@@ -1361,6 +1361,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     }
     for (var ps = 0; ps < photoEds(); ps++) h += '<div class="wmf-sheet ph"><b>' + (S.n / 2 + ps + 1) + '번째 장 · 사진</b>사진 2장과 사진마다 1분 이야기로 채워요. 사진은 시작일에 받으시는 녹음 링크 끝에서 올려요.</div>';
     $('#wBoard').innerHTML = h;
+    $$('[data-all]').forEach(function (x) { var m = x.getAttribute('data-all'), on = true; for (var k = 0; k < S.n / 2; k++) if (S.M[k] !== m) on = false; x.classList.toggle('on', on); });
     sheetTitle();
     var f = filled(), nm = noMethod(), st = $('#wStatus');
     $('#wCount').textContent = f + ' / ' + S.n;
@@ -1427,11 +1428,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     }
     S.target = -1; S.dirty = true; board();
   }
-  var clearArmed = false;
   function clearAll() {
-    var b = $('#wClear');
-    if (!clearArmed) { clearArmed = true; b.textContent = '정말 비울까요?'; setTimeout(function () { clearArmed = false; b.textContent = '모두 비우기'; }, 4000); return; }
-    clearArmed = false; b.textContent = '모두 비우기';
     for (var i = 0; i < S.n; i++) S.Q[i] = '';
     S.target = -1; board();
   }
