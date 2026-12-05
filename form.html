@@ -244,7 +244,7 @@ body{background:#FFFFFF}
 .st-prog i{display:block;height:100%;width:20%;background:var(--accent);border-radius:2px;transition:width .3s}
 .st-foot{position:sticky;bottom:0;z-index:20;background:#FFFFFF;margin:16px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
 .st-msg ul{margin:0;padding:0;list-style:none}
-.st-msg li{position:relative;padding-left:14px;font-weight:500}
+.st-msg li{position:relative;padding-left:14px;font-weight:500;font-size:14px}
 .st-msg li::before{content:'';position:absolute;left:0;top:.75em;width:5px;height:5px;border-radius:50%;background:currentColor}
 .st-msg li+li{margin-top:12px}
 .st-msg li b{display:block;font-weight:700}
@@ -2030,7 +2030,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
         var w = /^([^:]{1,12}): ([\s\S]*)$/.exec(m), k = w ? w[1] : '', t = w ? w[2] : m, g = grp[grp.length - 1];
         if (g && k && g.k === k) g.t.push(t); else grp.push({ k: k, t: [t] });
       });
-      ST.msg.innerHTML = '<ul>' + grp.map(function (g) { return '<li>' + (g.k ? '<b>' + esc(g.k) + '</b>' : '') + g.t.map(function (t) { return esc(t).replace(/\. /g, '.<br>').replace('않은 장이 ', '않은 장이<br>'); }).join('<br>') + '</li>'; }).join('') + '</ul>';
+      ST.msg.innerHTML = '<ul>' + grp.map(function (g) { return '<li>' + (g.k ? '<b>' + esc(g.k) + '</b>' : '') + g.t.map(function (t) { return esc(t).replace(/\. /g, '.<br>'); }).join('<br>') + '</li>'; }).join('') + '</ul>';
       ST.msg.hidden = false;
       if (moved) window.scrollTo(0, 0); else if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
