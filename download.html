@@ -156,7 +156,7 @@ h2{font-size:17px;margin-bottom:8px}
     var image = /^image\//.test(f.mime), inline = image && cls === 'photo';
     return '<div class="item' + (cls ? ' ' + cls : '') + '" data-i="' + f.i + '">' +
       (label ? '<div class="lb">' + esc(label) + '</div>' : '') +
-      (inline ? '<div class="ph"><span class="ld">사진을 불러오는 중…</span></div>' : '') +
+      (inline ? '<div class="ph" role="img" aria-label="사진을 불러오는 중"><span class="ux-sk" style="width:100%;height:200px;border-radius:10px"></span></div>' : '') +
       '<div class="fn">' + esc(f.name) + ' · ' + size(f.kb) + '</div><div class="bt">' +
       (audio ? '<button type="button" data-act="play">듣기</button>' : '') +
       (image && !inline ? '<button type="button" data-act="view">보기</button>' : '') +

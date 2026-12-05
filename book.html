@@ -305,7 +305,7 @@ button{font:inherit;color:inherit}
       var sec = document.createElement('section');
       var label = it.k === 'q' ? '질문 ' + String(it.no).padStart(2, '0') + ' / 100' : it.ed + '편 · 사진 이야기 ' + it.no;
       var html = '<div class="qno">' + esc(label) + '</div>';
-      if (it.k === 'p') html += it.img != null ? '<figure class="photo" style="margin-top:14px"><div class="ph-wait" data-img="' + it.img + '">사진을 불러오는 중…</div></figure>' : '';
+      if (it.k === 'p') html += it.img != null ? '<figure class="photo" style="margin-top:14px"><div class="ph-wait" data-img="' + it.img + '" role="img" aria-label="사진을 불러오는 중"><span class="ux-sk" style="width:100%;height:100%;align-self:stretch;justify-self:stretch"></span></div></figure>' : '';
       var hasText = !!String(it.a || '').trim();
       var how = it.m === '손글씨' ? '손글씨로 답함' : it.audio != null ? '목소리로 답함' + (D.files[it.audio] && D.files[it.audio].sec ? ' · ' + fmt(D.files[it.audio].sec) : '') : '';
       html += '<h2 class="qtitle">' + esc(it.q) + '</h2><div class="qmeta">' + (it.date ? '<span>' + kday(it.date) + '</span>' : '') + (how ? '<span>' + how + '</span>' : '') + '</div>';
@@ -315,7 +315,7 @@ button{font:inherit;color:inherit}
           '<div class="bar-bg" role="slider" aria-label="재생 위치" tabindex="0"><div class="bar-fg"></div></div></div>' +
           '<button class="speed" aria-label="재생 속도">1배</button></div>';
       }
-      if (it.hand != null) html += '<div class="ph-wait" data-hand="' + it.hand + '" style="aspect-ratio:3/2;margin-bottom:12px">손글씨를 불러오는 중…</div>';
+      if (it.hand != null) html += '<div class="ph-wait" data-hand="' + it.hand + '" style="aspect-ratio:3/2;margin-bottom:12px" role="img" aria-label="손글씨를 불러오는 중"><span class="ux-sk" style="width:100%;height:100%;align-self:stretch;justify-self:stretch"></span></div>';
       if (hasText) {
         var sents = splitSentences(it.a);
         html += '<p class="answer' + (it.audio != null ? ' click' : '') + '">' + sents.map(function (s, i) { return '<span class="s" data-i="' + i + '">' + esc(s) + '</span>'; }).join(' ') + '</p>';
