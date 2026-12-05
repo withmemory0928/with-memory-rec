@@ -115,8 +115,9 @@ input[type=date].in{line-height:50px}
 .wmf-tone{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .wmf-tone-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .wmf-tone-r b{flex:0 0 64px;font-size:14px}
-.wmf-tone-r .wmf-sheet-m{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.wmf-tone-r .wmf-sheet-m button{min-height:48px;font-size:16px}
+.wmf-tone-r .wmf-sheet-m{gap:8px}
+/* 네 버튼 모두 '존댓말' 버튼 폭(좌우 31px)으로 같게, 2글자·5글자도 (2026-12-06 사장님이 정한 값) */
+.wmf-tone-r .wmf-sheet-m button{min-height:30px;font-size:14px;padding:0 8px;width:calc(3em + 62px);min-width:0}
 .wmf-tone-ex{margin:4px 0 0;font-size:13.5px;color:var(--mute);line-height:1.6}
 .wmf-tone-ex span{color:var(--ink)}
 .wmf-tone.bad{border-color:var(--warn)}
@@ -124,11 +125,11 @@ input[type=date].in{line-height:50px}
 .wmf-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .wmf-pick-l{padding:16px;background:var(--soft);border-radius:10px}
 .wmf-topics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.wmf-topics button{min-height:32px;padding:0 12px;border:1px solid #E2D8CF;border-radius:999px;background:#fff;color:#6E655E;font-size:13px}
+.wmf-topics button{min-height:32px;padding:0 15px;border:1px solid #E2D8CF;border-radius:999px;background:#fff;color:#6E655E;font-size:13.5px}
 .wmf-topics button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 /* 추천 질문: 한 화면에 3개, 질문 카드를 누르면 담김, 옆으로 밀어 넘기기 (2026-11-28) */
 .wmf-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;touch-action:pan-y}
-.wmf-list li{display:flex;align-items:center;gap:12px;min-height:76px;padding:14px 16px;border:1px solid var(--line2);border-radius:12px;background:#fff;font-size:15px;line-height:1.6;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background-color .18s,color .18s,border-color .18s,transform .18s}
+.wmf-list li{display:flex;align-items:center;gap:12px;min-height:72px;padding:14px 16px;border:1px solid var(--line2);border-radius:12px;background:#fff;font-size:15px;line-height:1.6;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background-color .18s,color .18s,border-color .18s,transform .18s}
 .wmf-list li span{flex:1}
 .wmf-list li b{flex:none;font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
 @media (hover:hover){.wmf-list li:not(.on):hover{background:var(--accent);border-color:var(--accent);color:#fff}.wmf-list li:not(.on):hover b{color:#fff}}
@@ -151,15 +152,18 @@ input[type=date].in{line-height:50px}
 .wmf-btn-s.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .wmf-own-w{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #E8DFD6}
 .wmf-own-w .in{height:44px;font-size:15px}
-.wmf-btn-s{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:14px;font-weight:500;white-space:nowrap;flex:none}
+.wmf-btn-s{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:14px;font-weight:500;white-space:nowrap;flex:none}
 .wmf-btn-s:hover{border-color:var(--accent);color:var(--accent)}
 .wmf-btn-t{background:none;border:0;color:var(--mute);font-size:13.5px;padding:0 4px 0 12px;text-decoration:underline;text-underline-offset:3px}
 .wmf-bar{margin:0 0 16px;flex-wrap:nowrap}
 #wClear{min-width:7.5em;white-space:nowrap}
+#wFillAll{min-height:36px;padding:0 16px;font-size:13.5px}
 .wmf-count{font-size:16px;font-weight:700}
-.wmf-all{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 8px;padding:16px;border-radius:8px;background:var(--soft);font-size:15px}
-.wmf-all .wmf-sheet-m{gap:8px}
-.wmf-all .wmf-sheet-m button{min-height:48px;padding:0 20px;font-size:16px}
+.wmf-all{margin:0 0 8px;padding:16px;border-radius:8px;background:var(--soft);font-size:15px}
+.wmf-all b{display:block;margin:0 0 12px}
+/* 두 버튼이 상자 안에서 같은 폭으로 좌우 대칭 */
+.wmf-all .wmf-sheet-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wmf-all .wmf-sheet-m button{min-height:30px;padding:0 32px;font-size:14px}
 .wmf-legend{font-size:14px;color:var(--mute);margin:0 0 24px;line-height:1.7}
 .wmf-legend b{color:var(--ink);font-weight:600}
 .wmf-board{display:grid;gap:16px}
@@ -170,7 +174,7 @@ input[type=date].in{line-height:50px}
 .wmf-sheet-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .wmf-sheet-hd b{font-size:14.5px;margin-right:auto}
 .wmf-sheet-m{display:inline-flex;gap:4px}
-.wmf-sheet-m button{min-height:40px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:12.5px;color:#6E655E}
+.wmf-sheet-m button{min-height:30px;padding:0 27px;min-width:calc(3em + 54px);border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:13.5px;color:#6E655E}
 .wmf-sheet-m button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .wmf-sheet-top{display:none;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
 .wmf-sheet-top b{font-size:15px;color:var(--accent)}
@@ -1143,10 +1147,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     }
     return tpl.replace(/\{P([^}]*)\}\s?/g, put(w)).replace(/\{S([^}]*)\}\s?/g, put(sw)).replace(/\s+/g, ' ').trim();
   }
-  function txt(bi, tone, who) {
-    var b = BANK[bi], t = tone || S.tone || '존', w = who || S.who || 'base', src = t === '반' && b.b ? b.b : b.q, out = fill(src, t, w);
-    return w !== 'base' && WHO[t][w] && !/\{P/.test(src) ? WHO[t][w] + ', ' + out : out;
-  }
+  function txt(bi, tone, who) { var b = BANK[bi], t = tone || S.tone || '존', w = who || S.who || 'base'; return fill(t === '반' && b.b ? b.b : b.q, t, w); }
   var REV = null;   // 어떤 말투·부르는 말로 바뀐 문장이든 → 은행 번호
   function rev() {
     if (REV) return REV;
