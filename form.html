@@ -115,7 +115,8 @@ input[type=date].in{line-height:50px}
 .wmf-tone{padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .wmf-tone-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .wmf-tone-r b{flex:0 0 64px;font-size:14px}
-.wmf-tone-r .wmf-sheet-m button{min-width:64px}
+.wmf-tone-r .wmf-sheet-m{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wmf-tone-r .wmf-sheet-m button{min-height:48px;font-size:16px}
 .wmf-tone-ex{margin:4px 0 0;font-size:13.5px;color:var(--mute);line-height:1.6}
 .wmf-tone-ex span{color:var(--ink)}
 .wmf-tone.bad{border-color:var(--warn)}
@@ -153,19 +154,30 @@ input[type=date].in{line-height:50px}
 .wmf-btn-s{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:14px;font-weight:500;white-space:nowrap;flex:none}
 .wmf-btn-s:hover{border-color:var(--accent);color:var(--accent)}
 .wmf-btn-t{background:none;border:0;color:var(--mute);font-size:13.5px;padding:0 4px 0 12px;text-decoration:underline;text-underline-offset:3px}
-.wmf-bar{margin:0 0 10px}
+.wmf-bar{margin:0 0 16px;flex-wrap:nowrap}
+#wClear{min-width:7.5em;white-space:nowrap}
 .wmf-count{font-size:16px;font-weight:700}
-.wmf-all{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:13.5px}
-.wmf-legend{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.6}
-.wmf-board{display:grid;gap:10px}
-.wmf-sheet{border:1px solid var(--line);border-radius:10px;padding:12px}
+.wmf-all{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 8px;padding:16px;border-radius:8px;background:var(--soft);font-size:15px}
+.wmf-all .wmf-sheet-m{gap:8px}
+.wmf-all .wmf-sheet-m button{min-height:48px;padding:0 20px;font-size:16px}
+.wmf-legend{font-size:14px;color:var(--mute);margin:0 0 24px;line-height:1.7}
+.wmf-legend b{color:var(--ink);font-weight:600}
+.wmf-board{display:grid;gap:16px}
+.wmf-sheet{border:1px solid var(--line);border-radius:10px;padding:16px}
+.wmf-sheet.ph{background:var(--soft);color:var(--mute);font-size:14.5px}
+.wmf-sheet.ph b{display:block;color:var(--ink);margin:0 0 4px}
 .wmf-sheet.need{border-color:var(--warn)}
 .wmf-sheet-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .wmf-sheet-hd b{font-size:14.5px;margin-right:auto}
 .wmf-sheet-m{display:inline-flex;gap:4px}
-.wmf-sheet-m button{min-height:30px;padding:0 11px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:12.5px;color:#6E655E}
+.wmf-sheet-m button{min-height:40px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-size:12.5px;color:#6E655E}
 .wmf-sheet-m button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.wmf-fill1{background:none;border:0;color:var(--accent);font-size:12.5px;padding:0 2px;text-decoration:underline;text-underline-offset:3px}
+.wmf-sheet-top{display:none;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.wmf-sheet-top b{font-size:15px;color:var(--accent)}
+@media (max-width:819px){
+  .wmf-pick-l.open{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:78vh;overflow:auto;border-radius:16px 16px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgba(43,38,34,.35)}
+  .wmf-pick-l.open .wmf-sheet-top{display:flex}
+}
 .wmf-slot{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid transparent;border-radius:8px;font-size:14.5px;line-height:1.6}
 .wmf-slot+.wmf-slot{margin-top:4px}
 .wmf-slot em{flex:none;width:30px;font-style:normal;font-size:12px;color:var(--mute);padding-top:2px}
@@ -380,6 +392,7 @@ body{background:#FFFFFF}
         </div>
         <div class="wmf-pick">
           <div class="wmf-pick-l">
+            <div class="wmf-sheet-top"><b id="wSheetT"></b><button type="button" class="wmf-btn-s" id="wSheetX">닫기</button></div>
             <div class="wmf-topics" id="wTopics"></div>
             <ul class="wmf-list" id="wList"></ul>
             <div class="wmf-nav"><button type="button" class="wmf-btn-s" id="wPrev" aria-label="이전 질문 3개">‹ 이전</button><span class="wmf-dots"><span class="wmf-page" id="wPage"></span><span class="wmf-swipe">누르면 담겨요 · 밀면 넘어가요</span></span><button type="button" class="wmf-btn-s" id="wMore" aria-label="다음 질문 3개">다음 ›</button></div>
@@ -388,7 +401,7 @@ body{background:#FFFFFF}
           <div>
             <div class="wmf-row wmf-bar"><b class="wmf-count" id="wCount">0 / 20</b><span><button type="button" class="wmf-btn-s primary" id="wFillAll">빈 칸 골고루 채우기</button><button type="button" class="wmf-btn-t" id="wClear">모두 비우기</button></span></div>
             <div class="wmf-all"><b>모든 장을 같은 방법으로</b><span class="wmf-sheet-m"><button type="button" data-all="녹음">녹음</button><button type="button" data-all="손글씨">손글씨</button></span></div>
-            <p class="wmf-legend">녹음: 링크를 열어 직접 녹음해요(스마트폰이 어려우시면 신청하신 분 휴대폰으로 함께 녹음하셔도 돼요) · 손글씨: 기록지를 우편으로 보내 드려요</p>
+            <p class="wmf-legend"><b>녹음</b> 링크를 열어 직접 녹음해요. 스마트폰이 어려우시면 신청하신 분 휴대폰으로 함께 녹음하셔도 돼요.<br><b>손글씨</b> 기록지를 우편으로 보내 드려요.</p>
             <div class="wmf-board" id="wBoard"></div>
             <p class="wmf-status" id="wStatus"></p>
             <p class="fe"></p>
@@ -463,14 +476,9 @@ body{background:#FFFFFF}
         </div>
 
         <div class="fld" data-k="photo" id="fPhoto" hidden>
-          <span class="lb" id="photoLb">사진을 넣으시겠어요?<i>*</i></span>
-          <div class="chips col">
-            <label class="chip"><input type="radio" name="photo" value="no"><span>넣지 않을게요</span></label>
-            <label class="chip"><input type="radio" name="photo" value="녹음"><span>넣을게요 · 사진 이야기는 녹음으로 (사진마다 1분 안)</span></label>
-            <label class="chip" id="photoHand"><input type="radio" name="photo" value="손글씨"><span>넣을게요 · 사진 이야기는 손글씨로 (기록지 사진 이야기 칸)</span></label>
-          </div>
-          <div id="photoEdsBox" hidden style="margin-top:8px"><label class="lb" for="photoEds">사진을 넣을 편 수</label><select class="in" id="photoEds"></select></div>
-          <p class="help" id="photoHelp">사진 추가 1개로 한 편에 사진 2장(두 분은 각 2장)을 넣을 수 있고, 그 편의 질문 2가지(한 장)를 사진이 대신해요. 사진 이야기 손글씨는 손글씨로 답하는 장이 있을 때 고를 수 있어요. 녹음한 사진 이야기는 사진 아래 한 면에 맞춰 옮겨요.</p>           <div class="pg-note" id="photoAsk" hidden><b id="photoAskT" style="color:var(--warn)"></b><span><button type="button" class="wmf-btn-s" id="askMore">손글씨 장 늘리기</button> <button type="button" class="wmf-btn-s" id="askRec">사진 이야기는 녹음으로</button></span></div>
+          <span class="lb">사진 추가 <small>구매하신 대로 넣어요</small></span>
+          <div class="locked" id="photoShow"></div>
+          <p class="help" id="photoHelp"></p>
           <p class="fe"></p>
         </div>
 
@@ -926,7 +934,6 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   /* ▼ 설정: 운영 시트 Apps Script 웹 앱 주소 (배포 후 받은 /exec 주소로 바꾸세요) */
   var API_URL = 'https://script.google.com/macros/s/AKfycbwsCtsBRr9BASIk1J3XYXgb4OngI7u6iQOUrkQBfBgxXDs6aGOJ-A42PVWRIVJjOZYP/exec';
 
-  var NUM = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
   var EDN = ['', '첫 번째 편', '두 번째 편', '세 번째 편', '네 번째 편', '다섯 번째 편'];
   var METHODS = ['녹음', '손글씨'];
   var DOW = '일월화수목금토';
@@ -1136,7 +1143,10 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     }
     return tpl.replace(/\{P([^}]*)\}\s?/g, put(w)).replace(/\{S([^}]*)\}\s?/g, put(sw)).replace(/\s+/g, ' ').trim();
   }
-  function txt(bi, tone, who) { var b = BANK[bi], t = tone || S.tone || '존', w = who || S.who || 'base'; return fill(t === '반' && b.b ? b.b : b.q, t, w); }
+  function txt(bi, tone, who) {
+    var b = BANK[bi], t = tone || S.tone || '존', w = who || S.who || 'base', src = t === '반' && b.b ? b.b : b.q, out = fill(src, t, w);
+    return w !== 'base' && WHO[t][w] && !/\{P/.test(src) ? WHO[t][w] + ', ' + out : out;
+  }
   var REV = null;   // 어떤 말투·부르는 말로 바뀐 문장이든 → 은행 번호
   function rev() {
     if (REV) return REV;
@@ -1310,7 +1320,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function unused(list) { list = shuffle(list.slice()); for (var i = 0; i < list.length; i++) { var q = txt(list[i]); if (S.Q.indexOf(q) < 0) return q; } return ''; }
 
   // 질문 수: 20 × 편수 − 2 × 사진 편수 (정보입력.js wfQCount_와 같음)
-  function photoEds() { return S.photoLeft > 0 && radio('photo') && radio('photo') !== 'no' ? (Number($('#photoEds').value) || 0) : 0; }
+  function photoEds() { return S.photoLeft || 0; }   // 사진은 구매한 편 수 그대로 (고르지 않음, 2026-12-06)
   function qCount() { return 20 * (S.eds || 1) - 2 * photoEds(); }
   function edName() { return S.ed === 1 ? (S.eds === 5 ? '다섯 편' : '세 편') : '이어서 ' + S.eds + '편'; }
   function setCount(n) {
@@ -1324,17 +1334,23 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     while (m.length < n / 2) m.push('');
     S.Q = q; S.M = m; S.n = n; S.target = -1;
     $('#qTitle').textContent = '질문 ' + n + '가지 고르기';
-    $('#qHelp').textContent = '한 장의 앞면과 뒷면에 질문이 하나씩, 모두 ' + (n / 2) + '장에 들어갑니다. 추천 질문을 담거나 직접 써 주세요. 빈 칸을 누르면 그 자리에 담깁니다. 장마다 답하실 방법도 골라 주세요.';
+    $('#qHelp').textContent = '한 장의 앞면과 뒷면에 질문이 하나씩, 모두 ' + (n / 2) + '장에 들어갑니다. 추천 질문을 담거나 직접 써 주세요. 빈 칸을 누르면 그 자리에 담깁니다. 장마다 답하실 방법도 골라 주세요.' + photoNote(n);
     if (lost) toast('질문 ' + n + '가지에 맞춰 뒤쪽 ' + lost + '개를 뺐어요.');
     board();
   }
 
+  // 사진 장: 질문 장 뒤에 붙음. 예) 세 편 + 사진 2편 → 1~28번째 장 질문, 29·30번째 장 사진
+  function photoNote(n) {
+    var k = photoEds(); if (!k) return '';
+    var a = n / 2 + 1, b = n / 2 + k;
+    return ' ' + (k === 1 ? a + '번째 장은' : a + '~' + b + '번째 장은') + ' 사진으로 대신해요(사진 ' + (2 * k) + '장이 질문 ' + (2 * k) + '가지를 대신' + (S.people === 2 ? ', 한 분마다' : '') + ').';
+  }
   function board() {
     var h = '';
     for (var s = 0; s < S.n / 2; s++) {
-      h += '<div class="wmf-sheet' + (S.showNeed && (!S.M[s] || !S.Q[2 * s] || !S.Q[2 * s + 1]) ? ' need' : '') + '"><div class="wmf-sheet-hd"><b>' + (NUM[s] ? NUM[s] + ' 번째 장' : (s + 1) + '번째 장') + '</b><span class="wmf-sheet-m">';
+      h += '<div class="wmf-sheet' + (S.showNeed && (!S.M[s] || !S.Q[2 * s] || !S.Q[2 * s + 1]) ? ' need' : '') + '"><div class="wmf-sheet-hd"><b>' + (s + 1) + '번째 장</b><span class="wmf-sheet-m">';
       METHODS.forEach(function (m) { h += '<button type="button" data-shm="' + s + '" data-v="' + m + '"' + (S.M[s] === m ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + m + '</button>'; });
-      h += '</span><button type="button" class="wmf-fill1" data-fill="' + s + '">이 장 채우기</button></div>';
+      h += '</span></div>';
       for (var k = 0; k < 2; k++) {
         var i = 2 * s + k, side = k ? '뒷면' : '앞면';
         if (S.Q[i]) h += '<div class="wmf-slot"><em>' + side + '</em><span>' + esc(S.Q[i]) + '</span><button type="button" data-del="' + i + '" aria-label="빼기">×</button></div>';
@@ -1342,7 +1358,9 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       }
       h += '</div>';
     }
+    for (var ps = 0; ps < photoEds(); ps++) h += '<div class="wmf-sheet ph"><b>' + (S.n / 2 + ps + 1) + '번째 장 · 사진</b>사진 2장과 사진마다 1분 이야기로 채워요. 사진은 시작일에 받으시는 녹음 링크 끝에서 올려요.</div>';
     $('#wBoard').innerHTML = h;
+    sheetTitle();
     var f = filled(), nm = noMethod(), st = $('#wStatus');
     $('#wCount').textContent = f + ' / ' + S.n;
     if (f < S.n || nm) { st.textContent = (f < S.n ? '질문 ' + (S.n - f) + '개 남음' : '') + (f < S.n && nm ? ' · ' : '') + (nm ? '방법 미선택 ' + nm + '장' : ''); st.className = 'wmf-status'; }
@@ -1379,14 +1397,23 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (S.Q.indexOf(text) > -1) { toast('이미 담은 질문이에요.'); return false; }
     var i = S.target > -1 && !S.Q[S.target] ? S.target : S.Q.indexOf('');
     if (i < 0) { toast(S.n + '가지를 모두 담았어요. ×로 빼고 담아 주세요.'); return false; }
-    S.Q[i] = text; S.target = -1; S.dirty = true;
+    S.Q[i] = text; S.dirty = true;
+    S.target = sheetOpen() ? nextEmpty(i) : -1;
     board();
+    if (sheetOpen() && S.target < 0) { closeSheet(); toast(S.n + '가지를 모두 담았어요.'); }
     return true;
   }
-  function fillSheet(s) {
-    var p = pool(S.topic);
-    for (var k = 0; k < 2; k++) { var i = 2 * s + k; if (!S.Q[i]) { var q = unused(p); if (q) S.Q[i] = q; } }
-    S.target = -1; S.dirty = true; board();
+  // 휴대폰: 빈 칸을 누르면 추천 질문 창이 화면 아래에서 올라옴 (긴 목록을 위아래로 오가지 않게)
+  var MOBILE = window.matchMedia('(max-width:819px)');
+  function sheetOpen() { return $('.wmf-pick-l').classList.contains('open'); }
+  function nextEmpty(i) { for (var k = 1; k <= S.n; k++) { var j = (i + k) % S.n; if (!S.Q[j]) return j; } return -1; }
+  function sheetTitle() { if (S.target > -1) $('#wSheetT').textContent = (Math.floor(S.target / 2) + 1) + '번째 장 ' + (S.target % 2 ? '뒷면' : '앞면') + '에 담겨요'; }
+  function openSheet() { if (!MOBILE.matches) return; $('.wmf-pick-l').classList.add('open'); sheetTitle(); }
+  function closeSheet() {
+    var t = S.target;
+    $('.wmf-pick-l').classList.remove('open'); S.target = -1; board();
+    var el = $('[data-slot="' + t + '"]') || $('[data-del="' + Math.max(0, t - 1) + '"]');
+    if (el) el.scrollIntoView({ block: 'center' });
   }
   function fillAll() {
     var lists = [], idx = [];
@@ -1402,7 +1429,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   var clearArmed = false;
   function clearAll() {
     var b = $('#wClear');
-    if (!clearArmed) { clearArmed = true; b.textContent = '한 번 더 누르면 비워져요'; setTimeout(function () { clearArmed = false; b.textContent = '모두 비우기'; }, 4000); return; }
+    if (!clearArmed) { clearArmed = true; b.textContent = '정말 비울까요?'; setTimeout(function () { clearArmed = false; b.textContent = '모두 비우기'; }, 4000); return; }
     clearArmed = false; b.textContent = '모두 비우기';
     for (var i = 0; i < S.n; i++) S.Q[i] = '';
     S.target = -1; board();
@@ -1448,8 +1475,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       var v;
       if ((v = el.getAttribute('data-del')) !== null) { S.Q[+v] = ''; S.target = +v; board(); }
       else if ((v = el.getAttribute('data-shm')) !== null) { S.M[+v] = el.getAttribute('data-v'); S.dirty = true; board(); }
-      else if ((v = el.getAttribute('data-fill')) !== null) fillSheet(+v);
-      else if ((v = el.getAttribute('data-slot')) !== null) { S.target = S.target === +v ? -1 : +v; board(); }
+      else if ((v = el.getAttribute('data-slot')) !== null) { S.target = S.target === +v && !MOBILE.matches ? -1 : +v; board(); if (S.target > -1) openSheet(); }
     });
     $('#wBoard').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute('data-slot') !== null) { e.preventDefault(); e.target.click(); } });
     $('.wmf-all').addEventListener('click', function (e) {
@@ -1474,6 +1500,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       setTone(S.tone, b.getAttribute('data-who'));
     });
     $('#wFillAll').addEventListener('click', fillAll);
+    $('#wSheetX').addEventListener('click', closeSheet);
     $('#wClear').addEventListener('click', clearAll);
     var own = $('#wOwn');
     function addOwn() { if (addQ(own.value)) own.value = ''; }
@@ -1576,17 +1603,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     show('#fA2', hasHand && two && (first || p.indexOf(2) > -1));
     show('#fPickup', hasHand);
     setDateMin(hasHand);
-    show('#fPhoto', S.photoLeft > 0);
-    if (S.photoLeft > 0) $('#photoLb').innerHTML = '사진을 넣으시겠어요? <small>구매하신 사진 추가 ' + S.photoLeft + '개</small><i>*</i>';
-    show('#photoEdsBox', S.photoLeft > 1 && !!radio('photo') && radio('photo') !== 'no');
+    var pk = photoEds();
+    show('#fPhoto', pk > 0);
+    if (pk) {
+      $('#photoShow').textContent = pk + '편 · 사진 ' + (2 * pk) + '장' + (two ? ' (한 분마다)' : '');
+      $('#photoHelp').textContent = photoNote(qCount()).trim() + ' 사진은 시작일에 받으시는 녹음 링크 끝에서 올리고, 사진마다 이야기를 1분 안으로 녹음해 주세요.';
+    }
     setCount(qCount());
-    var hNeed = S.handMin / 2, lowP = 0;   // 손글씨는 0가지 또는 20가지(이어서 10가지) 이상, 장으로는 그 절반
-    p.forEach(function (pi) { if (!lowP && setOf(pi).M.filter(function (m) { return m === '손글씨'; }).length < hNeed) lowP = pi; });
-    var low = radio('photo') === '손글씨' && !!lowP;
-    show('#photoAsk', low);
-    if (low) { var hN = setOf(lowP).M.filter(function (m) { return m === '손글씨'; }).length; $('#photoAskT').textContent = '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? K((lowP === 1 ? '첫 번째' : '두 번째') + ' 부모님도 ', lowP === 1 ? '신청하신 분도 ' : '배우자도 ') : '') + '손글씨로 답하는 장이 있어야 해요. 손글씨는 ' + hNeed + '장(질문 ' + S.handMin + '가지) 이상부터 고를 수 있어요. 지금은 ' + hN + '장이에요.'; }
-    $('#askMore').onclick = function () { goPage(lowP || S.cur, true); };
-    $('#askRec').onclick = function () { setRadio('photo', '녹음'); conditional(); };
     $('#moreDesc').textContent = hasCall || hasHand || !first ? '고르신 방법에 맞춰 필요한 칸만 보여 드려요.' : '손글씨로 답하는 장이 없어서 더 적으실 칸이 거의 없어요.';
   }
 
@@ -1648,8 +1671,6 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       S.prevTone = r.tone || {};   // 지난 편 말투·부르는 말 → 다음 편 기본값
       S.eds = Number(r.eds) || (S.range[1] - S.range[0] + 1); S.handMin = Number(r.handMin) || (S.range[0] === 1 ? 20 : 10);
       S.ed = S.range[0];   // 한 번에 배송: 이 주문의 첫 편 번호로 한 번 접수
-      var po = ''; for (var k = 1; k <= S.photoLeft; k++) po += '<option value="' + k + '"' + (k === S.photoLeft ? ' selected' : '') + '>' + k + '편 (사진 ' + (2 * k) + '장이 질문 ' + (2 * k) + '가지를 대신)</option>';
-      $('#photoEds').innerHTML = po;
     } else {
       S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.ed = 0; S.eds = 0;
     }
@@ -1760,11 +1781,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       if (first && !d.addr1) E.push(['a1', '기록지를 받으실 주소를 입력해 주세요.']);
       if (first && !d.pickup) E.push(['pickup', '회수 장소를 골라 주세요.']);
     }
-    var pm = S.photoLeft > 0 ? radio('photo') : 'no';
-    if (!pm) E.push(['photo', '사진을 넣으실지 골라 주세요.']);
-    d.usePhoto = pm === '녹음' || pm === '손글씨';
-    d.photoMethod = d.usePhoto ? pm : '';
-    if (d.photoMethod === '손글씨' && p.some(function (pi) { return setOf(pi).M.indexOf('손글씨') < 0; })) E.push(['photo', '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? K('부모님마다 ', '두 분 모두 ') : '') + '손글씨로 답하는 장이 있어야 해요(' + (S.handMin / 2) + '장 이상).']);
+    d.usePhoto = d.photoEds > 0;   // 사진은 구매한 편 수 그대로, 사진 이야기는 녹음
+    d.photoMethod = d.usePhoto ? '녹음' : '';
     d.informed = $('#informed').checked;
     if (!d.informed) E.push(['informed', '확인 칸에 체크해 주세요.']);
     d.privacy = $('#privacy').checked;
@@ -1867,7 +1885,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       var k = e.target.closest('[data-k]'); if (k && k.id !== 'secQ') k.classList.remove('bad');
       if (e.target.name === 'people') { S.people = Number(e.target.value); applyMode(); }
       else if (e.target.name === 'ed') { saveDraft(); S.ed = Number(e.target.value); applyMode(); }
-      else if (e.target.name === 'participants' || e.target.name === 'photo' || e.target.id === 'photoEds') { conditional(); pageUI(); }
+      else if (e.target.name === 'participants') { conditional(); pageUI(); }
     });
     $$('[data-post]').forEach(function (b) { b.addEventListener('click', function () { postcode(b.getAttribute('data-post')); }); });
     $('#f').addEventListener('submit', submit);
