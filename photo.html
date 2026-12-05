@@ -69,27 +69,16 @@ audio{width:100%;margin:16px 0 0}
 .ov{position:fixed;inset:0;background:rgba(43,38,34,.48);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .modal{background:var(--white);border-radius:24px 24px 0 0;padding:32px 24px calc(24px + env(safe-area-inset-bottom));max-width:560px;width:100%}
 .modal h2{font-size:22px;font-weight:600;margin:0 0 8px}
-#slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
-#slots>.card{padding:0 0 12px;margin:0;overflow:hidden}
-#slots>.card>*{margin-left:12px;margin-right:12px}
-#slots>.card>.pick{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:4/3;min-height:0;height:auto;background:var(--cream);color:var(--brown);flex-direction:column;gap:4px;position:relative;font-size:15px;padding:0}
-#slots>.card>.pick:not(.alt) .pick-t::before{content:'+';display:block;font-size:28px;font-weight:400;line-height:1}
-#slots>.card>.pick.alt .pick-t{position:absolute;right:8px;bottom:8px;height:32px;padding:0 12px;border-radius:16px;background:var(--white);font-size:13px;display:flex;align-items:center;border:1px solid var(--brown)}
-#slots .prev{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;margin:0;border-radius:0}
-#slots .tag{position:absolute;left:8px;top:8px;height:24px;padding:0 8px;border-radius:12px;background:var(--white);color:var(--ink);font-size:12px;font-weight:600;display:flex;align-items:center}
-#slots .ph-t,#slots .prev-cap{display:none!important}
-#slots .state{font-size:13px;line-height:1.5;margin-top:12px;text-align:left}
-#slots .warnbox{font-size:12px;padding:8px;margin-top:8px}
-#slots .retry{height:40px;font-size:14px;padding:0 12px;margin-top:8px;width:calc(100% - 24px)}
-#slots .story{margin-top:12px;padding-top:12px}
-#slots .story-t{font-size:14px}
-#slots .story .note{font-size:12px;line-height:1.5;margin:4px 0 0}
-#slots .recbox{padding-top:8px}
-#slots .mic{width:56px;height:56px}
-#slots .mic svg{width:24px;height:24px}
-#slots .lbl{font-size:14px;margin-top:4px}
-#slots .time{font-size:18px}
-#slots audio{height:36px;margin-top:8px}
+/* 사진 칸: 녹음 질문처럼 한 화면에 사진 한 장 + 그 사진 이야기 (2026-12-05) */
+#slots>.card{display:none;border:0;padding:0;margin:0}
+#slots>.card.on{display:block}
+#slots .s-h{margin-bottom:24px}
+#slots .s-tip{margin:0 0 16px}
+#slots>.card>.pick{border:1px solid var(--line);border-radius:8px;aspect-ratio:4/3;min-height:0;height:auto;background:var(--cream);color:var(--brown);flex-direction:column;gap:4px;position:relative;font-size:16px;padding:0;overflow:hidden}
+#slots>.card>.pick:not(.alt) .pick-t::before{content:'+';display:block;font-size:32px;font-weight:400;line-height:1}
+#slots>.card>.pick.alt .pick-t{position:absolute;right:8px;bottom:8px;height:48px;padding:0 16px;border-radius:999px;background:var(--white);font-size:16px;display:flex;align-items:center;border:1px solid var(--brown)}
+#slots .prev{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;margin:0;border-radius:0}
+#slots .tag,#slots .ph-t,#slots .prev-cap{display:none!important}
 /* 사진 칸만 있는 페이지(손글씨만 + 사진 편) — 녹음 페이지와 같은 모양 */
 body.solo .wrap{padding:0}
 body.solo .brand{display:none}
@@ -252,7 +241,7 @@ body.embed #app > .card:first-child .tips{margin-top:0}
         ? '녹음이 되지 않으면 화면 아래 공유 버튼에서 "Safari로 열기"를 선택해 주세요.'
         : '녹음이 되지 않으면 오른쪽 위 ⋮ 버튼에서 "다른 브라우저로 열기"를 선택해 주세요.'));
     }
-    app.appendChild(head);
+    if (!EMBED) app.appendChild(head);
 
     var pg = el('div', 'prog'); var pin = el('div', 'prog-in'); var pt = el('p', 'prog-t');
     pin.appendChild(pt); pg.appendChild(pin); app.appendChild(pg);
@@ -287,7 +276,11 @@ body.embed #app > .card:first-child .tips{margin-top:0}
       }).catch(function () { cb.checked = false; cb.disabled = false; alert('인터넷 연결을 확인한 뒤 다시 눌러 주세요.'); });
     });
     syncAll();
+    showSlot(1);
     if (EMBED) window.wmPhoto = {
+      max: info.max, show: showSlot,
+      cur: function () { return curSlot; },
+      has: function (n) { var s = info.saved[n]; return !!(s && s.photo); },
       check: photoCheck,
       confirm: function () {
         if (info.confirmed) { open(); return Promise.resolve(true); }
@@ -305,8 +298,9 @@ body.embed #app > .card:first-child .tips{margin-top:0}
     var back = el('button', 's-back'); back.type = 'button'; back.setAttribute('aria-label', '이전');
     back.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B2622" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
     var pad = el('span'); pad.style.width = '48px';
-    bar.appendChild(back); bar.appendChild(el('span', 's-cnt', '사진')); bar.appendChild(pad); top.appendChild(bar);
-    var pg = el('div', 's-prog'); pg.appendChild(document.createElement('i')); top.appendChild(pg);
+    var cnt = el('span', 's-cnt', '사진'), pgi = document.createElement('i');
+    bar.appendChild(back); bar.appendChild(cnt); bar.appendChild(pad); top.appendChild(bar);
+    var pg = el('div', 's-prog'); pg.appendChild(pgi); top.appendChild(pg);
     app.appendChild(top);
 
     // 시작 화면
@@ -333,9 +327,6 @@ body.embed #app > .card:first-child .tips{margin-top:0}
 
     // 사진 화면
     var shot = el('div', 's-screen hide');
-    shot.appendChild(el('p', 's-eyebrow', '사진 고르기'));
-    shot.appendChild(el('p', 's-h', '간직해 온 사진\n' + info.max + '장을 골라 주세요'));
-    shot.appendChild(el('p', 's-tip', '가로 사진이 가장 잘 담겨요. 카카오톡으로 받은 사진보다 사진첩 원본이 선명해요. 종이 사진은 밝은 곳에서 그림자 없이 꽉 차게 찍어 주세요.'));
     var list = el('div'); list.id = 'slots';
     for (var n = 1; n <= info.max; n++) list.appendChild(buildSlot(n));
     shot.appendChild(list);
@@ -343,23 +334,45 @@ body.embed #app > .card:first-child .tips{margin-top:0}
 
     var foot = el('div', 's-foot');
     var fm = el('p', 's-msg hide');
+    var row = el('div', 'row');
+    var bPrev = el('button', 'btn hide', '이전'); bPrev.type = 'button';
+    var bSkip = el('button', 'btn hide', '건너뛰기'); bSkip.type = 'button';
     var btn = el('button', 'btn main', '시작하기'); btn.type = 'button';
-    foot.appendChild(fm); foot.appendChild(btn);
+    row.appendChild(bPrev); row.appendChild(bSkip); row.appendChild(btn);
+    foot.appendChild(fm); foot.appendChild(row);
     app.appendChild(foot);
 
-    var step = 0;
+    var step = 0;   // 0 = 시작, 1..max = 사진 화면
+    function paintSolo() {
+      if (step === 0) {
+        bPrev.classList.add('hide'); bSkip.classList.add('hide');
+        btn.textContent = info.confirmed && photoCheck().ph ? '이어서 하기' : '시작하기';
+        btn.disabled = !cb.checked;
+        return;
+      }
+      var k = curSlot, isLast = k === info.max, s = info.saved[k] || {}, b = busy();
+      cnt.textContent = '사진 ' + k + ' / ' + info.max + ' · 올림 ' + photoCheck().ph + '장';
+      pgi.style.width = (k / info.max * 100) + '%';
+      bPrev.classList.toggle('hide', k <= 1); bPrev.disabled = b;
+      bSkip.classList.toggle('hide', !!s.photo || isLast); bSkip.disabled = b;
+      btn.textContent = isLast ? '제출하기' : '다음 사진';
+      btn.disabled = b || (!s.photo && !isLast);
+    }
     function show(i) {
       step = i;
-      intro.classList.toggle('hide', i !== 0); shot.classList.toggle('hide', i !== 1); top.classList.toggle('hide', i !== 1);
+      intro.classList.toggle('hide', i !== 0); shot.classList.toggle('hide', i === 0); top.classList.toggle('hide', i === 0);
       fm.className = 's-msg hide';
-      btn.textContent = i === 0 ? (info.confirmed && photoCheck().ph ? '이어서 하기' : '시작하기') : '제출하기';
-      btn.disabled = i === 0 && !cb.checked;
+      if (i) showSlot(i);
       window.scrollTo(0, 0);
+      paintSolo();
     }
-    cb.addEventListener('change', function () { if (step === 0) btn.disabled = !cb.checked; });
-    back.addEventListener('click', function () { if (active === null) show(0); });
+    onSlot = paintSolo;
+    cb.addEventListener('change', function () { if (step === 0) paintSolo(); });
+    back.addEventListener('click', function () { if (!busy()) show(step > 1 ? step - 1 : 0); });
+    bPrev.addEventListener('click', function () { if (!busy() && step > 1) show(step - 1); });
+    bSkip.addEventListener('click', function () { if (!busy() && step < info.max) show(step + 1); });
     btn.addEventListener('click', function () {
-      if (step === 1) return askSubmit(fm);
+      if (step >= 1) return step === info.max ? askSubmit(fm) : show(step + 1);
       if (!cb.checked) return;
       if (info.confirmed) return show(1);
       btn.disabled = true;
@@ -429,6 +442,9 @@ body.embed #app > .card:first-child .tips{margin-top:0}
   // ───── 사진 칸 ─────
   function buildSlot(n) {
     var card = el('div', 'card');
+    card.appendChild(el('p', 's-eyebrow', '사진 ' + n));
+    card.appendChild(el('p', 's-h', n === 1 ? '간직해 온 사진을\n한 장 골라 주세요' : '다음 사진을\n한 장 골라 주세요'));
+    if (n === 1) card.appendChild(el('p', 's-tip', '가로 사진이 가장 잘 담겨요. 카카오톡으로 받은 사진보다 사진첩 원본이 선명해요. 종이 사진은 밝은 곳에서 그림자 없이 꽉 차게 찍어 주세요.'));
     var t = el('p', 'ph-t'); t.appendChild(el('b', '', '사진 ' + n + '.')); card.appendChild(t);
 
     var pick = el('label', 'pick');
@@ -443,10 +459,10 @@ body.embed #app > .card:first-child .tips{margin-top:0}
     var pretry = el('button', 'retry hide', '다시 올리기'); pretry.type = 'button';
     card.appendChild(cap); card.appendChild(pstate); card.appendChild(warn); card.appendChild(pretry);
 
-    var c = { pick: pick, pickTxt: pickTxt, input: input, img: img, cap: cap, pstate: pstate, warn: warn, pretry: pretry };
+    var c = { card: card, pick: pick, pickTxt: pickTxt, input: input, img: img, cap: cap, pstate: pstate, warn: warn, pretry: pretry };
 
     var story = el('div', 'story');
-    story.appendChild(el('p', 'story-t', '사진 이야기'));
+    story.appendChild(el('p', 'story-t', '이 사진 이야기' + (isRec() ? ' (' + (MAX_SECS / 60) + '분)' : '')));
     if (isRec()) {
       story.appendChild(el('p', 'note', '언제, 어디서, 왜 고르셨는지 ' + (MAX_SECS / 60) + '분 안으로 들려주세요.'));
       var box = el('div', 'recbox');
@@ -476,6 +492,12 @@ body.embed #app > .card:first-child .tips{margin-top:0}
     return card;
   }
 
+  var curSlot = 1, onSlot = null;   // 지금 보이는 사진 칸 / 화면이 바뀔 때 아래 버튼을 다시 그림
+  function showSlot(k) {
+    curSlot = Math.max(1, Math.min(info.max, Number(k) || 1));
+    for (var n = 1; n <= info.max; n++) ctl[n].card.classList.toggle('on', n === curSlot);
+    if (onSlot) onSlot();
+  }
   function setP(n, text, kind) { var s = ctl[n].pstate; s.textContent = text; s.className = 'state ' + (kind || ''); }
   function setS(n, text, kind) { var s = ctl[n].sstate; if (!s) return; s.textContent = text; s.className = 'state ' + (kind || ''); }
   function setMic(n, on) {
@@ -502,6 +524,7 @@ body.embed #app > .card:first-child .tips{margin-top:0}
       if (c.mic) c.mic.disabled = !s.photo || (active !== null && active !== n) || busyS(n) || busyP(n);
     }
     updateProg();
+    if (onSlot) onSlot();
   }
 
   function onPick(n, f) {
