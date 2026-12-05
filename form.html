@@ -1334,7 +1334,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function board() {
     var h = '';
     for (var s = 0; s < S.n / 2; s++) {
-      h += '<div class="wmf-sheet' + (S.showNeed && (!S.M[s] || !S.Q[2 * s] || !S.Q[2 * s + 1]) ? ' need' : '') + '"><div class="wmf-sheet-hd"><b>' + NUM[s] + ' 번째 장</b><span class="wmf-sheet-m">';
+      h += '<div class="wmf-sheet' + (S.showNeed && (!S.M[s] || !S.Q[2 * s] || !S.Q[2 * s + 1]) ? ' need' : '') + '"><div class="wmf-sheet-hd"><b>' + (NUM[s] ? NUM[s] + ' 번째 장' : (s + 1) + '번째 장') + '</b><span class="wmf-sheet-m">';
       METHODS.forEach(function (m) { h += '<button type="button" data-shm="' + s + '" data-v="' + m + '"' + (S.M[s] === m ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + m + '</button>'; });
       h += '</span><button type="button" class="wmf-fill1" data-fill="' + s + '">이 장 채우기</button></div>';
       for (var k = 0; k < 2; k++) {
