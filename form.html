@@ -250,6 +250,10 @@ body{background:#FFFFFF}
 .st-msg li b{display:block;font-weight:700}
 .st-msg{word-break:keep-all;white-space:pre-line;font-size:15px;line-height:1.6;font-weight:600;color:var(--accent);background:#FBF5EE;border-radius:8px;padding:12px 16px;margin:0 0 12px}
 .st-row{display:flex;gap:8px}
+.st-msg{padding-top:20px}
+.st-msg::before{content:'';float:right;width:60px;height:20px}
+.st-x{position:absolute;top:18px;right:24px}   /* 질문 고르는 창의 '닫기'와 같은 버튼 */
+.st-msg[hidden]+.st-x{display:none}
 .st-btn{flex:1;height:56px;border-radius:999px;border:1px solid var(--accent);background:#FFFFFF;color:var(--accent);font-size:17px;font-weight:600}
 .st-btn.main{background:var(--accent);color:#FFFFFF}
 .st-btn.main:active{background:var(--accent-h)}
@@ -1964,7 +1968,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     top.innerHTML = '<div class="st-bar"><button type="button" class="st-back" aria-label="이전"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B2622" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="st-cnt"></span><span style="width:48px"></span></div><div class="st-prog"><i></i></div>';
     f.insertBefore(top, f.firstChild);
     var foot = document.createElement('div'); foot.className = 'st-foot';
-    foot.innerHTML = '<p class="st-msg" hidden></p><div class="st-row"><button type="button" class="st-btn prev">이전</button><button type="button" class="st-btn main">다음</button></div>';
+    foot.innerHTML = '<p class="st-msg" hidden></p><button type="button" class="wmf-btn-s st-x" data-ux="off">닫기</button><div class="st-row"><button type="button" class="st-btn prev">이전</button><button type="button" class="st-btn main">다음</button></div>';
     f.appendChild(foot);
     ST.top = top; ST.foot = foot;
     ST.back = top.querySelector('.st-back'); ST.cnt = top.querySelector('.st-cnt'); ST.bar = top.querySelector('.st-prog i');
@@ -1972,6 +1976,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     ST.back.addEventListener('click', function () { if (ST.cur > 0) stepGo(ST.cur - 1); });
     ST.prev.addEventListener('click', function () { if (ST.cur > 0) stepGo(ST.cur - 1); });
     ST.next.addEventListener('click', stepNext);
+    foot.querySelector('.st-x').addEventListener('click', function () { ST.msg.hidden = true; });
     stepGo(0);
   }
   // 보내는 동안 아래 버튼에 표시 (숨긴 원래 제출 버튼 대신)
@@ -2017,6 +2022,14 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     }
     $$('.bad').forEach(function (el) { if (stepOfEl(el) === ST.cur) el.classList.remove('bad'); });
     var all = collect().E, E = all.filter(function (x) { return stepOfKey(x[0]) === ST.cur; });
+    // 두 분 질문: 마지막 분 화면이 아니면 지금 분 것만 확인 → 다 채웠으면 알림 없이 다음 분으로, 다른 분 빠진 것은 마지막 분에서 다음 누를 때 알림
+    if (ST.cur === 2) {
+      var pl = parts(), lastP = pl[pl.length - 1];
+      if (S.cur !== lastP) {
+        E = E.filter(function (x) { return !x[2] || x[2] === S.cur; });
+        if (!E.length && all.some(function (x) { return x[2] && x[2] !== S.cur; })) { goPage(pl[pl.indexOf(S.cur) + 1], false); window.scrollTo(0, 0); ST.msg.hidden = true; return; }
+      }
+    }
     // 앞 화면 칸이 지금 고른 것 때문에 틀려지면(손글씨를 골라 시작일이 늦어짐 등) 제출 전에 바로 그 화면으로
     var back = E.length ? null : all.filter(function (x) { var k = stepOfKey(x[0]); return k >= 0 && k < ST.cur; })[0];
     if (back) {
