@@ -118,6 +118,8 @@ input[type=date].in{line-height:50px}
 .wmf-tone-r .wmf-sheet-m button{min-width:64px}
 .wmf-tone-ex{margin:4px 0 0;font-size:13.5px;color:var(--mute);line-height:1.6}
 .wmf-tone-ex span{color:var(--ink)}
+.wmf-tone.bad{border-color:var(--warn)}
+.wmf-tone-need{margin:0 0 8px;font-size:14.5px;font-weight:700;color:var(--accent)}
 .wmf-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .wmf-pick-l{padding:16px;background:var(--soft);border-radius:10px}
 .wmf-topics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
@@ -369,10 +371,12 @@ body{background:#FFFFFF}
           </div>
         <div class="wmf-copy" id="pCopyW" hidden><button type="button" class="wmf-btn-s" id="pCopy">첫 번째 부모님과 같은 질문 담기</button><span>질문과 답하는 방법이 그대로 담기고, 부르는 말은 두 번째 부모님에 맞게 바뀌어요.</span></div>
         <p class="sec-d" id="qHelp"></p>
-        <div class="wmf-tone" id="wTone">
+        <div class="wmf-tone" id="wTone" data-k="tone">
+          <p class="wmf-tone-need" id="wToneNeed">평소 쓰시는 말투와 부르는 말을 꼭 골라 주세요.</p>
           <div class="wmf-tone-r"><b>말투</b><span class="wmf-sheet-m" id="wToneT"><button type="button" data-tone="존">존댓말</button><button type="button" data-tone="반">반말</button></span></div>
           <div class="wmf-tone-r"><b>부르는 말</b><span class="wmf-sheet-m" id="wToneW"></span></div>
-          <p class="wmf-tone-ex">평소 부모님께 쓰시는 말로 질문이 바뀌어 책에도 그대로 실려요.<br>예) <span id="wToneEx"></span></p>
+          <p class="wmf-tone-ex">평소 부모님께 쓰시는 말로 질문이 바뀌어 책에도 그대로 실려요. 책 표지의 ‘○○의 이야기’에도 이 부르는 말이 들어가요.<br>예) <span id="wToneEx"></span></p>
+          <p class="fe"></p>
         </div>
         <div class="wmf-pick">
           <div class="wmf-pick-l">
@@ -971,7 +975,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   /* ───────── 상태 ───────── */
   var S = {
     o: '', people: 0, ed: 0, eds: 0, handMin: 20, locked: false, range: null, done: [], photoLeft: 0,
-    n: 0, Q: [], M: [], target: -1, topic: -1, order: [], page: 0, tone: '존', who: 'base',
+    n: 0, Q: [], M: [], target: -1, topic: -1, order: [], page: 0, tone: '', who: '',
     cur: 1, sets: {}, prevTone: {}, pnames: null, namesFor: '',
     nonce: '', sending: false, sent: false, dirty: false, minDate: '', maxDate: ''
   };
@@ -1053,7 +1057,9 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   /* ───────── 말투·부르는 말 ───────── */
   var WHO = { '존': { base: '부모님', f: '아버지', m: '어머니' }, '반': { base: '', f: '아빠', m: '엄마' } };
   var WHO_LB = { '존': ['기본값', '아버지', '어머니'], '반': ['기본값', '아빠', '엄마'] };
-  var WHO_KEY = ['base', 'f', 'm'];
+  var WHO_KEY = ['base', 'f', 'm'];   // 'base'는 예전 저장 문장을 알아보는 데만 씀
+  var WHO_PICK = ['f', 'm'];   // 고를 수 있는 부르는 말: 아버지·어머니 / 아빠·엄마 (표지 'OO의 이야기'에 들어감)
+  function toneDone(x) { return !!x && !!WHO[x.tone] && WHO_PICK.indexOf(x.who) > -1; }
   function jong(w) { var c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; }
   var JOSA = { '이': ['이', '가'], '가': ['이', '가'], '은': ['은', '는'], '는': ['은', '는'], '을': ['을', '를'], '를': ['을', '를'], '과': ['과', '와'], '와': ['과', '와'], '으로': ['으로', '로'], '로': ['으로', '로'], '이랑': ['이랑', '랑'], '랑': ['이랑', '랑'] };
   // 배우자를 부르는 말: 어머니(엄마)께 여쭈면 아버지(아빠), 아버지(아빠)께 여쭈면 어머니(엄마), 기본값은 '배우자'
@@ -1072,7 +1078,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     }
     return tpl.replace(/\{P([^}]*)\}\s?/g, put(w)).replace(/\{S([^}]*)\}\s?/g, put(sw)).replace(/\s+/g, ' ').trim();
   }
-  function txt(bi, tone, who) { var b = BANK[bi], t = tone || S.tone, w = who || S.who; return fill(t === '반' && b.b ? b.b : b.q, t, w); }
+  function txt(bi, tone, who) { var b = BANK[bi], t = tone || S.tone || '존', w = who || S.who || 'base'; return fill(t === '반' && b.b ? b.b : b.q, t, w); }
   var REV = null;   // 어떤 말투·부르는 말로 바뀐 문장이든 → 은행 번호
   function rev() {
     if (REV) return REV;
@@ -1083,8 +1089,11 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function toneUI() {
     $$('#wToneT button').forEach(function (b) { var on = b.getAttribute('data-tone') === S.tone; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); });
     var h = '';
-    WHO_KEY.forEach(function (k, i) { h += '<button type="button" data-who="' + k + '"' + (S.who === k ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + WHO_LB[S.tone][i] + '</button>'; });
+    WHO_PICK.forEach(function (k) { h += '<button type="button" data-who="' + k + '"' + (S.who === k ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + WHO[S.tone || '존'][k] + (S.tone ? '' : '·' + WHO['반'][k]) + '</button>'; });
     $('#wToneW').innerHTML = h;
+    var done = toneDone(S);
+    $('#wToneNeed').hidden = done;
+    if (done) $('#wTone').classList.remove('bad');
     var ex = -1; for (var i = 0; i < BANK.length; i++) { if (/^20대 시절 \{P/.test(BANK[i].q)) { ex = i; break; } if (ex < 0 && /\{P/.test(BANK[i].q)) ex = i; }
     $('#wToneEx').textContent = ex > -1 ? txt(ex) : '';
   }
@@ -1107,13 +1116,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function toneMem() {
     try { var d = JSON.parse(store('wmf-tone:' + (S.o || '-')) || 'null'); if (d && d.t) d = { 1: d }; return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; }
   }
-  function okTone(x) { return x && WHO[x.t] && WHO_KEY.indexOf(x.w) > -1; }
+  function okTone(x) { return x && WHO[x.t] && WHO_PICK.indexOf(x.w) > -1; }
   // 부모님 p의 기본 말투: 이 기기에서 고른 것 → 지난 편에서 고른 것(서버) → 존댓말·기본값
   function toneFor(p) {
     var m = toneMem()[p];
     if (okTone(m)) return m;
     if (okTone(S.prevTone[p])) return S.prevTone[p];
-    return { t: '존', w: 'base' };
+    return { t: '', w: '' };   // 미리 고르지 않음 — 고객이 직접 골라야 넘어감
   }
   function loadTone() { var x = toneFor(S.cur); S.tone = x.t; S.who = x.w; toneUI(); }
 
@@ -1169,14 +1178,14 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       return;
     }
     copyArmed = false; $('#pCopy').textContent = '첫 번째 부모님과 같은 질문 담기';
-    var map = rev(), who = a.who === 'f' ? 'm' : a.who === 'm' ? 'f' : 'base';   // 어머니·엄마 ↔ 아버지·아빠
+    var map = rev(), who = a.who === 'f' ? 'm' : a.who === 'm' ? 'f' : '';   // 어머니·엄마 ↔ 아버지·아빠
     S.tone = a.tone; S.who = who;
     S.Q = a.Q.map(function (q) { return q && q in map ? txt(map[q]) : q; });
     S.M = a.M.slice();
     var mem = toneMem(); mem[2] = { t: S.tone, w: S.who }; store('wmf-tone:' + (S.o || '-'), JSON.stringify(mem));
     S.target = -1; S.dirty = true;
     toneUI(); board(); pageUI();
-    toast('첫 번째 부모님 질문을 담았어요.' + (who !== 'base' ? ' 부르는 말은 ‘' + WHO[S.tone][who] + '’로 바꿨어요.' : ''));
+    toast('첫 번째 부모님 질문을 담았어요.' + (who ? ' 부르는 말은 ‘' + WHO[S.tone][who] + '’로 바꿨어요.' : ''));
   }
   // 2편부터: 신청자 연락처가 맞으면 지난 편 부모님 성함을 받아 와 페이지에 표시
   function fetchNames() {
@@ -1654,6 +1663,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       var x = setOf(pi), f = x.Q.filter(Boolean).length, nm = x.M.filter(function (m) { return !m; }).length;
       var who = p.length > 1 ? (pi === 1 ? '첫 번째 부모님: ' : '두 번째 부모님: ') : '';
       if (f < S.n || nm) E.push(['q', who + (f < S.n ? '질문 ' + (S.n - f) + '개를 더 담아 주세요. ' : '') + (nm ? '방법을 고르지 않은 장이 ' + nm + '개 있어요.' : ''), pi]);
+      if (!toneDone(x)) E.push(['tone', who + '말투(존댓말·반말)와 부르는 말을 골라 주세요.', pi]);
       var hn = x.M.filter(function (m) { return m === '손글씨'; }).length;   // 손글씨는 0가지 또는 20가지(이어서 10가지) 이상 — 기록지 택배비 때문
       if (hn && hn * 2 < S.handMin) E.push(['q', who + '손글씨로 답하시려면 질문 ' + S.handMin + '가지(' + (S.handMin / 2) + '장) 이상을 손글씨로 골라 주세요. 지금은 ' + hn + '장이에요.', pi]);
       var list = [];
