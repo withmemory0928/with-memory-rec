@@ -250,7 +250,7 @@ body{background:#FFFFFF}
     <div class="hero" aria-live="polite">
       <div class="hero-in">
         <div class="arches" id="hArches"></div>
-        <p class="k">이 기록의 주인공</p>
+        <p class="k" id="hK">이 기록의 주인공</p>
         <h1 id="hTitle">부모님</h1>
         <svg class="orn" viewBox="0 0 120 10" aria-hidden="true"><line x1="0" y1="5" x2="50" y2="5" stroke="#9C4A2B" stroke-width="1"/><rect x="56" y="1" width="8" height="8" transform="rotate(45 60 5)" fill="#9C4A2B"/><line x1="70" y1="5" x2="120" y2="5" stroke="#9C4A2B" stroke-width="1"/></svg>
         <p class="s" id="hSub">부모님의 이야기를 한 권에 담아요</p>
@@ -276,11 +276,11 @@ body{background:#FFFFFF}
       </div>
 
       <div class="fld" data-k="people">
-        <span class="lb">부모님 인원<i>*</i></span>
+        <span class="lb"><span data-kid="인원">부모님 인원</span><i>*</i></span>
         <div id="peopleShow" class="locked" hidden></div>
         <div class="chips" id="peopleChips">
-          <label class="chip"><input type="radio" name="people" value="1"><span>부모님 한 분</span></label>
-          <label class="chip"><input type="radio" name="people" value="2"><span>부모님 두 분</span></label>
+          <label class="chip"><input type="radio" name="people" value="1"><span data-kid="혼자 · 책 1권">한 분 · 책 1권</span></label>
+          <label class="chip"><input type="radio" name="people" value="2"><span data-kid="함께 · 책 2권">두 분 · 책 2권</span></label>
         </div>
         <p class="help" id="peopleHelp">구매하신 상품과 같게 골라 주세요.</p>
         <p class="fe"></p>
@@ -342,8 +342,9 @@ body{background:#FFFFFF}
       <!-- 3. 질문 고르기 -->
       <section class="card" data-k="q" id="secQ">
         <h2 class="sec-h"><span class="n">3</span><span id="qTitle">질문 고르기</span></h2>
-        <div class="wmf-ptabs" id="pTabs" hidden><button type="button" data-pg="1">첫 번째 부모님</button><button type="button" data-pg="2">두 번째 부모님</button></div>
+        <div class="wmf-ptabs" id="pTabs" hidden><button type="button" data-pg="1" data-kid="신청하신 분 본인">첫 번째 부모님</button><button type="button" data-pg="2" data-kid="배우자">두 번째 부모님</button></div>
         <p class="wmf-pwho" id="pWho" hidden></p>
+        <p class="sec-d" id="kidTip" hidden>아이가 커서 엄마·아빠에게 물어볼 것 같은 질문, 아이가 궁금해할 것 같은 질문을 아이의 눈으로 골라 주세요. 답은 아이에게 이야기하듯 남겨 주시면 돼요.</p>
         <div id="gP1">
           <div class="fld" data-k="p1Name">
             <label class="lb" for="p1Name" id="p1NameLb">부모님 성함<i>*</i></label>
@@ -359,23 +360,23 @@ body{background:#FFFFFF}
         </div>
           <div id="gP2">
             <div class="fld" data-k="p2Name">
-              <label class="lb" for="p2Name">두 번째 부모님 성함<i>*</i></label>
+              <label class="lb" for="p2Name"><span data-kid="배우자 성함">두 번째 부모님 성함</span><i>*</i></label>
               <input class="in" id="p2Name" maxlength="30" placeholder="예: 박영수">
               <p class="fe"></p>
             </div>
             <div class="fld" data-k="p2Phone">
-              <label class="lb" for="p2Phone">두 번째 부모님 연락처<i>*</i></label>
+              <label class="lb" for="p2Phone"><span data-kid="배우자 연락처">두 번째 부모님 연락처</span><i>*</i></label>
               <input class="in tel" id="p2Phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000">
               <p class="fe"></p>
             </div>
           </div>
-        <div class="wmf-copy" id="pCopyW" hidden><button type="button" class="wmf-btn-s" id="pCopy">첫 번째 부모님과 같은 질문 담기</button><span>질문과 답하는 방법이 그대로 담기고, 부르는 말은 두 번째 부모님에 맞게 바뀌어요.</span></div>
+        <div class="wmf-copy" id="pCopyW" hidden><button type="button" class="wmf-btn-s" id="pCopy">첫 번째 부모님과 같은 질문 담기</button><span data-kid="질문과 답하는 방법이 그대로 담기고, 부르는 말은 배우자에 맞게 바뀌어요.">질문과 답하는 방법이 그대로 담기고, 부르는 말은 두 번째 부모님에 맞게 바뀌어요.</span></div>
         <p class="sec-d" id="qHelp"></p>
         <div class="wmf-tone" id="wTone" data-k="tone">
-          <p class="wmf-tone-need" id="wToneNeed">평소 쓰시는 말투와 부르는 말을 꼭 골라 주세요.</p>
+          <p class="wmf-tone-need" id="wToneNeed"><span data-kid="아이가 평소 쓰는 말투와 부르는 말을 꼭 골라 주세요.">평소 쓰시는 말투와 부르는 말을 꼭 골라 주세요.</span></p>
           <div class="wmf-tone-r"><b>말투</b><span class="wmf-sheet-m" id="wToneT"><button type="button" data-tone="존">존댓말</button><button type="button" data-tone="반">반말</button></span></div>
           <div class="wmf-tone-r"><b>부르는 말</b><span class="wmf-sheet-m" id="wToneW"></span></div>
-          <p class="wmf-tone-ex">평소 부모님께 쓰시는 말로 질문이 바뀌어 책에도 그대로 실려요. 책 표지의 ‘○○의 이야기’에도 이 부르는 말이 들어가요.<br>예) <span id="wToneEx"></span></p>
+          <p class="wmf-tone-ex"><span data-kid="아이가 엄마·아빠에게 묻는 말로 질문이 바뀌어 책에도 그대로 실려요.">평소 부모님께 쓰시는 말로 질문이 바뀌어 책에도 그대로 실려요.</span> 책 표지의 ‘○○의 이야기’에도 이 부르는 말이 들어가요.<br>예) <span id="wToneEx"></span></p>
           <p class="fe"></p>
         </div>
         <div class="wmf-pick">
@@ -395,8 +396,8 @@ body{background:#FFFFFF}
           </div>
         </div>
         <div class="wmf-pnav" id="pNav" hidden>
-          <button type="button" class="submit" id="pNext">다음: 두 번째 부모님 질문 고르기</button>
-          <button type="button" class="wmf-btn-t" id="pPrev">← 첫 번째 부모님 질문으로</button>
+          <button type="button" class="submit" id="pNext" data-kid="다음: 배우자 질문 고르기">다음: 두 번째 부모님 질문 고르기</button>
+          <button type="button" class="wmf-btn-t" id="pPrev" data-kid="← 신청하신 분 질문으로">← 첫 번째 부모님 질문으로</button>
         </div>
       </section>
 
@@ -425,7 +426,7 @@ body{background:#FFFFFF}
           <p class="fe"></p>
         </div>
         <div class="fld" data-k="phone2New" id="fPhone2New">
-          <label class="lb" for="phone2New">두 번째 부모님 연락처 변경 <small>바뀐 경우에만</small></label>
+          <label class="lb" for="phone2New"><span data-kid="배우자 연락처 변경">두 번째 부모님 연락처 변경</span> <small>바뀐 경우에만</small></label>
           <input class="in tel" id="phone2New" type="tel" inputmode="numeric" maxlength="13" placeholder="비워 두시면 지난번 번호로 연락드려요">
           <p class="fe"></p>
         </div>
@@ -483,7 +484,7 @@ body{background:#FFFFFF}
         <p class="sec-d">마지막으로 두 가지를 확인해 주세요.</p>
 
         <div class="fld" data-k="informed">
-          <span class="lb">부모님께 미리 말씀드리셨나요?<i>*</i></span>
+          <span class="lb" id="informedLb">부모님께 미리 말씀드리셨나요?<i>*</i></span>
           <label class="chk"><input type="checkbox" id="informed"><span id="informedText"></span></label>
           <p class="scrollhint" id="informedHint" style="margin-top:6px">글을 위로 밀면 전체 내용을 보실 수 있어요.</p>
           <p class="fe"></p>
@@ -497,7 +498,7 @@ body{background:#FFFFFF}
 기록물(책) 제작, 시작일·진행 안내 연락(전화, 알림톡, 문자), 기록지 발송과 회수, 결과물 배송, 이어서 신청할 때 입력 정보 재사용, PDF·웹책 발송과 웹책 보관 기간 만료 안내
 
 2. 수집 항목
-신청자 성함·연락처, 부모님(받는 분) 성함·연락처·주소, 시작일, 기록지 회수 장소, 참여 대상, 질문과 장별 답하는 방법, 사진에 대한 이야기를 남길 방법
+신청자 성함·연락처, <span data-kid="답하시는 분(신청하신 분 본인·배우자)">부모님(받는 분)</span> 성함·연락처·주소, 시작일, 기록지 회수 장소, 참여 대상, 질문과 장별 답하는 방법, 사진에 대한 이야기를 남길 방법
 (각 페이지에서 입력하는 항목만 수집합니다)
 
 3. 보유·이용 기간
@@ -506,7 +507,7 @@ body{background:#FFFFFF}
 4. 동의를 거부할 권리
 동의를 거부하실 수 있으며, 거부하시면 기록물 제작을 진행할 수 없습니다.
 
-입력하신 정보는 구글(미국 등)의 서버에 보관됩니다(개인정보처리방침 제7조). 부모님 본인의 동의는 정보를 입력하시기 전에 동의 페이지에서 먼저 받습니다. 부모님 성함과 연락처는 동의 때 적어 주신 내용이 채워지며, 부모님이 동의를 철회하시면 부모님 정보는 지체 없이 삭제합니다.
+입력하신 정보는 구글(미국 등)의 서버에 보관됩니다(개인정보처리방침 제7조). <span data-kid="답하시는 분의 동의는 정보를 입력하시기 전에 동의 페이지에서 먼저 받습니다(아이가 만 19세 미만이면 법정대리인 동의 포함). 배우자 성함과 연락처는 동의 때 적어 주신 내용이 채워지며, 배우자가 동의를 철회하시면 배우자 정보는 지체 없이 삭제합니다.">부모님 본인의 동의는 정보를 입력하시기 전에 동의 페이지에서 먼저 받습니다. 부모님 성함과 연락처는 동의 때 적어 주신 내용이 채워지며, 부모님이 동의를 철회하시면 부모님 정보는 지체 없이 삭제합니다.</span>
 자세한 내용은 개인정보처리방침에서 확인하실 수 있습니다.</div>
           <p class="scrollhint">글을 위로 밀면 전체 내용을 보실 수 있어요.</p>
           <label class="chk"><input type="checkbox" id="privacy"><span>개인정보 수집 및 이용에 동의합니다.</span></label>
@@ -533,6 +534,7 @@ body{background:#FFFFFF}
 <noscript><p style="text-align:center;padding:20px">이 페이지는 자바스크립트를 켜야 작성할 수 있어요.</p></noscript>
 
 <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
+<script src="qbank-kid.js"></script>
 <script>
 /* 추천 질문 (2026-10-31 정리) — D: [주제 번호, 존댓말, 반말, 직접 고를 때만(1)]
    {P…} = 부르는 말(부모님·아버지·어머니 / 반말: 없음·아빠·엄마) + 조사, {S…} = 배우자를 부르는 말 + 조사 */
@@ -972,6 +974,48 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     later: '이번 시작일과 진행 방법을 부모님께 미리 말씀드렸습니다.'
   };
 
+  // 아이에게 남기는 이야기: 답하시는 분 = 신청하신 분 본인(+ 배우자)
+  var BEFORE_KID = {
+    1: {
+      title: '시작 전에 확인해 주세요',
+      lead: '이 기록에는 신청하신 분의 목소리·손글씨·사진과 사진에 대한 이야기가 담깁니다. 결제 후 받으신 동의 링크에서 본인 동의를 마치셨고, 아이가 만 19세 미만이면 법정대리인 동의도 함께 하셨습니다. 아래 진행 내용을 확인해 주세요.',
+      list: [
+        '시작일에 위드메모리가 신청하신 분께 질문 전부가 든 녹음 링크(알림톡·문자)와, 손글씨로 고른 질문이 있으면 기록지(우편)를 한 번에 보내 드립니다. 답하는 기한(세 편 2개월, 다섯 편 3개월, 이어서 한 편당 1개월) 안에 편할 때 답하시면 됩니다.',
+        '목소리 녹음, 손글씨, 사진과 사진에 대한 이야기로 책이 만들어지고, 책은 신청하신 분께 전달됩니다.',
+        '녹음은 글로 옮겨 적으며, 군말과 말 더듬음만 덜고 말투는 그대로 둡니다.',
+        '정해진 보관 기간이 지나면 파일은 삭제됩니다.',
+        '음성을 글로 바꾸고 파일을 보관하기 위해 파일이 해외 회사에 전달됩니다.',
+        '사진 추가 옵션을 고르신 경우, 시작일에 보내 드리는 녹음 링크 끝쪽에서 사진 2장을 올리고, 사진마다 그 사진에 대한 이야기를 1분 안으로 들려주시면 됩니다. 사진 이야기를 손글씨로 남기는 것은 기록지로 답하는 장이 있는 경우에만 선택할 수 있습니다. (선택 사항)',
+        '다섯 편(질문 100개)을 모두 마치시면 PDF와 웹책을 신청하신 분께 보내 드립니다.',
+        '답하기 어려운 질문은 건너뛰셔도 되고, 언제든 중단이나 삭제를 요청하실 수 있습니다. (카카오톡 채널)'
+      ],
+      foot: '내용을 확인하셨다면 아래 입력폼 맨 끝의 확인 칸에 체크해 주세요.'
+    },
+    2: {
+      title: '신청 전에 배우자께 먼저 말씀해 주세요',
+      lead: '이 기록에는 두 분의 연락처와 목소리·손글씨·사진, 사진에 대한 이야기가 담기므로 두 분 모두의 동의가 꼭 필요합니다. 동의 링크는 결제 후 카카오톡으로 신청하신 분께 먼저 보내 드렸고, 동의가 확인된 뒤에 이 페이지를 보내 드립니다. 배우자께는 동의 링크를 보내 드리거나 함께 열어 진행해 주세요. 아래 내용을 배우자께 설명해 주세요.',
+      list: [
+        '시작일에 위드메모리가 두 분께 각각 질문 전부가 든 녹음 링크(알림톡·문자)와, 손글씨로 고른 질문이 있으면 기록지(우편)를 한 번에 보내 드립니다. 두 분은 답하는 기한(세 편 2개월, 다섯 편 3개월, 이어서 한 편당 1개월) 안에 편할 때 답하시면 됩니다.',
+        '두 분의 목소리 녹음, 손글씨, 사진과 사진에 대한 이야기로 책이 만들어지고, 책은 신청하신 분께 전달됩니다.',
+        '녹음은 글로 옮겨 적으며, 군말과 말 더듬음만 덜고 말투는 그대로 둡니다.',
+        '정해진 보관 기간이 지나면 파일은 삭제됩니다.',
+        '음성을 글로 바꾸고 파일을 보관하기 위해 파일이 해외 회사에 전달됩니다. 녹음·사진·책 제작, 신청하신 분께 책 전달, 해외 보관과 처리, 이야기에 담길 수 있는 건강·질병·종교·정치 내용의 처리는 필수 동의이며, 하나라도 동의하지 않으시면 서비스를 진행할 수 없습니다.',
+        '녹음 파일을 신청하신 분께 전달하고 웹책에 목소리를 담는 것은 선택 동의이며, 동의하지 않으시면 녹음 파일과 웹책의 목소리만 빠집니다. 책에 싣고 싶지 않은 이야기가 있으면 답을 마치신 뒤 카카오톡 채널로 알려 주세요. 인쇄에 들어가기 전이면 빼 드립니다.',
+        '사진 추가 옵션을 고르신 경우, 시작일에 보내 드리는 녹음 링크 끝쪽에서 사진 2장을 올리고, 사진마다 그 사진에 대한 이야기를 1분 안으로 들려주시면 됩니다. 사진 이야기를 손글씨로 남기는 것은 기록지로 답하는 장이 있는 경우에만 선택할 수 있습니다. (선택 사항)',
+        '다섯 편(질문 100개)을 모두 마치시면 PDF와 웹책을 신청하신 분께 보내 드립니다.',
+        '답하기 어려운 질문은 건너뛰셔도 되고, 두 분 모두 언제든 중단이나 삭제를 요청하실 수 있습니다. (카카오톡 채널)',
+        '배우자께서 동의하지 않으시면 혼자 상품으로 진행해 주세요.'
+      ],
+      foot: '배우자께 설명하고, 결제 후 받으시는 동의 링크로 배우자의 동의를 받겠다는 뜻으로 아래 입력폼 맨 끝의 확인 칸에 체크해 주세요. 배우자 대신 동의 링크를 열어 체크하시는 경우에는 내용을 설명하고, 배우자께서 동의하겠다고 직접 말씀하신 항목만 체크해 주세요.'
+    }
+  };
+  var INFORMED_KID = {
+    1: '동의 페이지에서 본인 동의를 마쳤고, 아이가 만 19세 미만이면 법정대리인 동의도 함께 했습니다. 입력한 성함·연락처(기록지로 답하면 주소)가 미국 등 해외(구글) 서버에 보관된다는 점을 확인했습니다.',
+    2: '배우자께 이 신청을 미리 말씀드렸고, 배우자의 성함·연락처(기록지로 답하시면 주소)를 위드메모리에 알리며 이 정보가 미국 등 해외(구글) 서버에 보관된다는 점도 말씀드렸습니다. 결제 후 받는 동의 링크로 배우자의 동의를 받아야 기록을 시작할 수 있고, 동의하지 않으시면 그분의 정보는 지체 없이 삭제된다는 점을 확인했습니다. 배우자 대신 동의 링크를 열어 체크하는 경우에도 반드시 내용을 설명하고 동의를 받겠습니다.',
+    later: '이번 시작일과 진행 방법을 확인했습니다.',
+    later2: '이번 시작일과 진행 방법을 배우자께 미리 말씀드렸습니다.'
+  };
+
   /* ───────── 상태 ───────── */
   var S = {
     o: '', people: 0, ed: 0, eds: 0, handMin: 20, locked: false, range: null, done: [], photoLeft: 0,
@@ -1047,12 +1091,28 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
 
   /* ───────── 질문 은행 ───────── */
   var BANK = [], TOPICS = [];
-  (function () {
-    var o = window.WMQ;
+  // 부모님께 묻는 이야기 = WMQ(이 파일), 아이에게 남기는 이야기 = WMQK(qbank-kid.js)
+  function useBank(o) {
+    BANK = []; TOPICS = []; REV = null;
     if (!o) return;
     TOPICS = o.T.slice();
     o.D.forEach(function (x) { BANK.push({ t: x[0], q: x[1], b: x[2] || '', s: !!x[3] }); });   // s: 학창 시절·부부 질문은 주제를 눌러야 나옴
-  })();
+  }
+  useBank(window.WMQ);
+  function K(a, b) { return S.kid ? b : a; }   // 부모님께 문구 / 아이에게 문구
+  function copyLabel() { return K('첫 번째 부모님과 같은 질문 담기', '신청하신 분과 같은 질문 담기'); }
+  // 주문 조회로 아이에게 상품이면 질문 은행과 화면 문구를 바꿈 (data-kid 속성에 아이에게 문구)
+  function setKid(kid) {
+    if (kid === !!S.kid) return;
+    S.kid = kid;
+    WHO['존'].base = kid ? '엄마·아빠' : '부모님';   // 말투 고르기 전 예시 문장
+    useBank(kid && window.WMQK ? window.WMQK : window.WMQ);
+    topicsUI(); S.topic = -1; reorder();
+    $$('[data-kid]').forEach(function (el) { if (el._par == null) el._par = el.innerHTML; el.innerHTML = kid ? el.getAttribute('data-kid') : el._par; });
+    $('#hK').textContent = K('이 기록의 주인공', '아이에게 남기는 이야기');
+    show('#kidTip', kid);
+    $('#pCopy').textContent = copyLabel();
+  }
 
   /* ───────── 말투·부르는 말 ───────── */
   var WHO = { '존': { base: '부모님', f: '아버지', m: '어머니' }, '반': { base: '', f: '아빠', m: '엄마' } };
@@ -1154,13 +1214,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       b.className = (on ? 'on' : '') + (!on && setDone(setOf(p)) ? ' ok' : '');
       b.setAttribute('aria-pressed', on);
     });
-    show('#gP1', first && S.cur === 1);
+    show('#gP1', first && S.cur === 1 && !S.kid);   // 아이에게: 첫 번째 분은 신청하신 분 본인 → 신청자 성함·연락처를 그대로 씀
     show('#gP2', first && pp && S.cur === 2);
     $('#p1NameLb').innerHTML = (pp ? '첫 번째 부모님 성함' : '부모님 성함') + '<i>*</i>';
     $('#p1PhoneLb').innerHTML = (pp ? '첫 번째 부모님 연락처' : '부모님 연락처') + '<i>*</i>';
-    var nm = S.pnames && S.pnames[S.cur], ord = pp ? (S.cur === 1 ? '첫 번째 부모님' : '두 번째 부모님') : '부모님';
+    var nm = S.pnames && S.pnames[S.cur], ord = S.kid ? (pp ? (S.cur === 1 ? '신청하신 분 본인' : '배우자') : '신청하신 분') : pp ? (S.cur === 1 ? '첫 번째 부모님' : '두 번째 부모님') : '부모님';
     show('#pWho', !first);
-    if (!first) $('#pWho').innerHTML = '<b>' + ord + (nm ? ' · ' + esc(nm) + ' 님' : '') + '</b>께 드릴 질문을 골라 주세요.' + (nm ? '' : '<br><small>신청자 연락처를 적으시면 지난번 적어 주신 성함을 보여 드려요.</small>');
+    if (!first) $('#pWho').innerHTML = '<b>' + ord + (nm ? ' · ' + esc(nm) + ' 님' : '') + K('</b>께 드릴 질문을 골라 주세요.', '</b>의 질문을 골라 주세요.') + (nm ? '' : '<br><small>신청자 연락처를 적으시면 지난번 적어 주신 성함을 보여 드려요.</small>');
     show('#pCopyW', two && S.cur === 2);
     $('#qTitle').textContent = pp ? ord + ' 질문 ' + S.n + '가지 고르기' : '질문 ' + S.n + '가지 고르기';
     var gate = two && S.cur === pl[0];   // 두 분 모두 하는 편: 첫 페이지에서는 다음 버튼만
@@ -1171,13 +1231,13 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   var copyArmed = false;
   function copyFirst() {
     var a = setOf(1);
-    if (!a.Q.some(Boolean)) { toast('첫 번째 부모님 질문을 먼저 골라 주세요.'); return; }
+    if (!a.Q.some(Boolean)) { toast(K('첫 번째 부모님', '신청하신 분') + ' 질문을 먼저 골라 주세요.'); return; }
     if (S.Q.some(Boolean) && !copyArmed) {
       copyArmed = true; $('#pCopy').textContent = '한 번 더 누르면 지금 질문을 바꿔요';
-      setTimeout(function () { copyArmed = false; $('#pCopy').textContent = '첫 번째 부모님과 같은 질문 담기'; }, 4000);
+      setTimeout(function () { copyArmed = false; $('#pCopy').textContent = copyLabel(); }, 4000);
       return;
     }
-    copyArmed = false; $('#pCopy').textContent = '첫 번째 부모님과 같은 질문 담기';
+    copyArmed = false; $('#pCopy').textContent = copyLabel();
     var map = rev(), who = a.who === 'f' ? 'm' : a.who === 'm' ? 'f' : '';   // 어머니·엄마 ↔ 아버지·아빠
     S.tone = a.tone; S.who = who;
     S.Q = a.Q.map(function (q) { return q && q in map ? txt(map[q]) : q; });
@@ -1185,7 +1245,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var mem = toneMem(); mem[2] = { t: S.tone, w: S.who }; store('wmf-tone:' + (S.o || '-'), JSON.stringify(mem));
     S.target = -1; S.dirty = true;
     toneUI(); board(); pageUI();
-    toast('첫 번째 부모님 질문을 담았어요.' + (who ? ' 부르는 말은 ‘' + WHO[S.tone][who] + '’로 바꿨어요.' : ''));
+    toast(K('첫 번째 부모님', '신청하신 분') + ' 질문을 담았어요.' + (who ? ' 부르는 말은 ‘' + WHO[S.tone][who] + '’로 바꿨어요.' : ''));
   }
   // 2편부터: 신청자 연락처가 맞으면 지난 편 부모님 성함을 받아 와 페이지에 표시
   function fetchNames() {
@@ -1229,8 +1289,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var el = $('#consentWait');
     if (wait && !el) {
       el = document.createElement('section'); el.id = 'consentWait'; el.className = 'card';
-      el.innerHTML = '<h2 style="margin:0 0 12px;font-size:20px">부모님 동의를 먼저 받아 주세요</h2>' +
-        '<p style="margin:0 0 8px;line-height:1.7">정보를 입력하시기 전에 부모님의 동의가 먼저 필요해요. 결제 후 알림톡으로 받으신 <b>[부모님 동의하기]</b> 버튼에서 동의를 마쳐 주세요.</p>' +
+      el.innerHTML = '<h2 style="margin:0 0 12px;font-size:20px">' + K('부모님 동의를 먼저 받아 주세요', '동의를 먼저 마쳐 주세요') + '</h2>' +
+        '<p style="margin:0 0 8px;line-height:1.7">' + K('정보를 입력하시기 전에 부모님의 동의가 먼저 필요해요. 결제 후 알림톡으로 받으신 <b>[부모님 동의하기]</b> 버튼에서 동의를 마쳐 주세요.', '정보를 입력하시기 전에 답하시는 분(두 분이면 배우자도)의 동의가 먼저 필요해요. 결제 후 알림톡으로 받으신 동의 링크에서 동의를 마쳐 주세요.') + '</p>' +
         '<p style="margin:0;line-height:1.7;color:var(--sub)">동의가 확인되면 알림톡으로 정보 입력 페이지를 다시 보내 드려요. 문의: 카카오톡 채널 ‘위드메모리’</p>';
       $('#f').parentNode.insertBefore(el, $('#f'));
     }
@@ -1350,13 +1410,15 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     S.target = -1; board();
   }
 
+  function topicsUI() {
+    if (!BANK.length) return;
+    var h = '<button type="button" class="on" data-t="-1">전체</button>';
+    TOPICS.forEach(function (t, i) { h += '<button type="button" data-t="' + i + '">' + esc(t) + '</button>'; });
+    $('#wTopics').innerHTML = h;
+  }
   function initWidget() {
     toneUI();
-    if (BANK.length) {
-      var h = '<button type="button" class="on" data-t="-1">전체</button>';
-      TOPICS.forEach(function (t, i) { h += '<button type="button" data-t="' + i + '">' + esc(t) + '</button>'; });
-      $('#wTopics').innerHTML = h;
-    }
+    topicsUI();
     $('#wTopics').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       $$('#wTopics button').forEach(function (x) { x.className = x === b ? 'on' : ''; });
@@ -1459,7 +1521,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     show('#peopleChips', !S.locked);
     show('#peopleHelp', !S.locked);
     show('#peopleShow', S.locked);
-    if (S.locked) $('#peopleShow').textContent = S.people === 2 ? '부모님 두 분' : '부모님 한 분';
+    if (S.locked) $('#peopleShow').textContent = S.people === 2 ? K('두 분 · 책 2권', '함께 · 책 2권') : K('한 분 · 책 1권', '혼자 · 책 1권');   // 홈페이지 신청 버튼과 같은 말
     setRadio('people', S.people ? String(S.people) : '');
   }
   // 한 번에 배송: 주문 하나에 한 번 입력. 편을 고르지 않고 주문의 질문 수를 보여 줌
@@ -1475,18 +1537,23 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function hero() {
     var two = S.people === 2, arch = '<svg viewBox="0 0 90 120" aria-hidden="true"><path d="M4 116V46A41 41 0 0 1 86 46V116Z" fill="none" stroke="#9C4A2B" stroke-width="2"/><path d="M12 108V46A33 33 0 0 1 78 46V108Z" fill="#9C4A2B" fill-opacity=".12" stroke="#9C4A2B" stroke-width="1"/></svg>';
     $('#hArches').innerHTML = arch + (two ? arch : '');
-    $('#hTitle').textContent = S.people ? (two ? '부모님 두 분' : '부모님 한 분') : '부모님';
-    $('#hSub').textContent = !S.people ? '부모님의 이야기를 한 권에 담아요' : two ? '아버지와 어머니, 두 분의 이야기를 한 분에 한 권씩 담아요' : '아버지 또는 어머니, 한 분의 이야기를 한 권에 담아요';
+    if (S.kid) {   // 홈페이지 신청 탭 '아이에게 남기는 이야기' + '혼자 · 책 1권 / 함께 · 책 2권'과 같은 말
+      $('#hTitle').textContent = S.people ? (two ? '함께 · 책 2권' : '혼자 · 책 1권') : '엄마·아빠';
+      $('#hSub').textContent = !S.people ? '엄마·아빠의 이야기를 아이에게 남겨요' : two ? '신청하신 분과 배우자, 두 분의 이야기를 한 분에 한 권씩 담아요' : '신청하신 분의 이야기를 한 권에 담아요';
+    } else {
+      $('#hTitle').textContent = S.people ? (two ? '부모님 두 분' : '부모님 한 분') : '부모님';
+      $('#hSub').textContent = !S.people ? '부모님의 이야기를 한 권에 담아요' : two ? '아버지와 어머니, 두 분의 이야기를 한 분에 한 권씩 담아요' : '아버지 또는 어머니, 한 분의 이야기를 한 권에 담아요';
+    }
     var tags = S.ed ? '<span class="tag' + (S.eds === 5 ? ' on' : '') + '">' + edName() + '</span><span class="tag">질문 ' + (20 * S.eds) + '가지</span>' : '<span class="tag">주문번호를 확인해 주세요</span>';
     $('#hTags').innerHTML = tags;
     var b1 = S.ed === 1 && S.people;
     show('#bot1', b1);
-    if (b1) $('#bot1Text').textContent = '부모님 ' + (two ? '한' : '두') + ' 분으로 알고 구매하셨다면, 작성하기 전에 마이페이지 › 주문 내역에서 주문을 취소한 뒤 ' + (two ? '1' : '2') + '인 상품으로 다시 구매해 주세요.';
+    if (b1) $('#bot1Text').textContent = S.kid ? (two ? '혼자 · 책 1권' : '함께 · 책 2권') + ' 상품으로 알고 구매하셨다면, 작성하기 전에 마이페이지 › 주문 내역에서 주문을 취소한 뒤 그 상품으로 다시 구매해 주세요.' : '부모님 ' + (two ? '한' : '두') + ' 분으로 알고 구매하셨다면, 작성하기 전에 마이페이지 › 주문 내역에서 주문을 취소한 뒤 ' + (two ? '1' : '2') + '인 상품으로 다시 구매해 주세요.';
     show('#bot6', S.ed === 1 && S.eds === 5);
   }
 
   function before() {
-    var b = BEFORE[S.people === 2 ? 2 : 1];
+    var b = (S.kid ? BEFORE_KID : BEFORE)[S.people === 2 ? 2 : 1];
     $('#bTitle').textContent = b.title;
     $('#bLead').textContent = b.lead;
     $('#bList').innerHTML = b.list.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
@@ -1520,7 +1587,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     p.forEach(function (pi) { if (!lowP && setOf(pi).M.filter(function (m) { return m === '손글씨'; }).length < hNeed) lowP = pi; });
     var low = radio('photo') === '손글씨' && !!lowP;
     show('#photoAsk', low);
-    if (low) { var hN = setOf(lowP).M.filter(function (m) { return m === '손글씨'; }).length; $('#photoAskT').textContent = '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? (lowP === 1 ? '첫 번째' : '두 번째') + ' 부모님도 ' : '') + '손글씨로 답하는 장이 있어야 해요. 손글씨는 ' + hNeed + '장(질문 ' + S.handMin + '가지) 이상부터 고를 수 있어요. 지금은 ' + hN + '장이에요.'; }
+    if (low) { var hN = setOf(lowP).M.filter(function (m) { return m === '손글씨'; }).length; $('#photoAskT').textContent = '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? K((lowP === 1 ? '첫 번째' : '두 번째') + ' 부모님도 ', lowP === 1 ? '신청하신 분도 ' : '배우자도 ') : '') + '손글씨로 답하는 장이 있어야 해요. 손글씨는 ' + hNeed + '장(질문 ' + S.handMin + '가지) 이상부터 고를 수 있어요. 지금은 ' + hN + '장이에요.'; }
     $('#askMore').onclick = function () { goPage(lowP || S.cur, true); };
     $('#askRec').onclick = function () { setRadio('photo', '녹음'); conditional(); };
     $('#moreDesc').textContent = hasCall || hasHand || !first ? '고르신 방법에 맞춰 필요한 칸만 보여 드려요.' : '손글씨로 답하는 장이 없어서 더 적으실 칸이 거의 없어요.';
@@ -1533,14 +1600,15 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (!ready) return;
     var first = S.ed === 1, two = S.people === 2;
     before();
-    $('#basicDesc').textContent = first ? '신청하신 분 정보와 기록일을 입력해 주세요. 부모님 성함과 연락처는 3번에서 부모님마다 적어 주세요.' : '부모님 정보는 지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.';
+    $('#basicDesc').textContent = S.kid ? (first ? '신청하신 분 정보와 기록일을 입력해 주세요.' + (two ? ' 배우자 성함과 연락처는 3번에서 적어 주세요.' : '') : '지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.')
+      : first ? '신청하신 분 정보와 기록일을 입력해 주세요. 부모님 성함과 연락처는 3번에서 부모님마다 적어 주세요.' : '부모님 정보는 지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.';
     show('#fApplicantName', first);
     show('#fParticipants', !first && two);
-    $('#phone1NewLb').innerHTML = (two ? '첫 번째 부모님 연락처 변경' : '부모님 연락처 변경') + ' <small>바뀐 경우에만</small>';
+    $('#phone1NewLb').innerHTML = (two ? K('첫 번째 부모님 연락처 변경', '신청하신 분 연락처 변경') : K('부모님 연락처 변경', '연락처 변경')) + ' <small>바뀐 경우에만</small>';
     // 주소·회수 장소: 1편은 필수, 2편부터는 바뀐 경우에만
-    $('#a1Lb').innerHTML = first ? ((two ? '첫 번째 부모님 주소' : '부모님 주소') + '<i>*</i>') : ((two ? '첫 번째 분 주소 변경' : '주소 변경') + ' <small>바뀐 경우에만</small>');
+    $('#a1Lb').innerHTML = first ? ((two ? K('첫 번째 부모님 주소', '신청하신 분 주소') : K('부모님 주소', '기록지 받으실 주소')) + '<i>*</i>') : ((two ? K('첫 번째 분 주소 변경', '신청하신 분 주소 변경') : '주소 변경') + ' <small>바뀐 경우에만</small>');
     $('#a1Help').textContent = first ? '손글씨 장이 있어 이 주소로 기록지를 보내 드려요.' : '비워 두시면 처음 적어 주신 주소로 보내 드려요.';
-    $('#a2Lb').innerHTML = first ? '두 번째 부모님 주소 <small>따로 사시는 경우만</small>' : '두 번째 분 주소 변경 <small>바뀐 경우에만</small>';
+    $('#a2Lb').innerHTML = first ? K('두 번째 부모님 주소', '배우자 주소') + ' <small>따로 사시는 경우만</small>' : K('두 번째 분 주소 변경', '배우자 주소 변경') + ' <small>바뀐 경우에만</small>';
     $('#pickupLb').innerHTML = first ? '기록지 회수 장소<i>*</i>' : '기록지 회수 장소 <small>바뀐 경우에만</small>';
     show('#pickupSame', !first);
     show('#callSame', !first);
@@ -1549,7 +1617,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       setRadio('pickup', first ? '' : 'same');
       S.lastFirst = first;
     }
-    $('#informedText').textContent = first ? INFORMED[two ? 2 : 1] : INFORMED.later;
+    $('#informedText').textContent = S.kid ? (first ? INFORMED_KID[two ? 2 : 1] : two ? INFORMED_KID.later2 : INFORMED_KID.later) : first ? INFORMED[two ? 2 : 1] : INFORMED.later;
+    $('#informedLb').innerHTML = (S.kid ? (two ? '배우자께 미리 말씀드리셨나요?' : '진행 내용을 확인하셨나요?') : '부모님께 미리 말씀드리셨나요?') + '<i>*</i>';
     $('#informedText').classList.toggle('short', !first);   // 2편부터는 한 줄이라 스크롤 없음
     show('#informedHint', first);
     $('#applicantPhoneHelp').textContent = first ? '진행 안내를 이 번호로 보내 드려요. 구매하실 때 적은 번호와 같게 적어 주세요.' : '처음 신청하실 때 적은 번호와 같게 적어 주세요. 이 번호로 지난 편 정보를 찾아요.';
@@ -1572,6 +1641,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       .catch(function () { return null; });
   }
   function applyOrder(r) {
+    setKid(!!(r && r.found && r.kid));
     if (r && r.found) {
       S.locked = true; S.people = r.people === 2 ? 2 : 1;
       var from = Number(r.from) || 1, to = Number(r.to) || 5;
@@ -1628,7 +1698,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var E = [], first = S.ed === 1, two = S.people === 2;
     var d = { action: 'form', nonce: S.nonce, orderNo: S.o, people: S.people, edition: S.ed };
     if (!S.o) E.push(['o', '주문번호를 입력해 주세요.']);
-    if (!S.people) E.push(['people', '부모님 인원을 골라 주세요.']);
+    if (!S.people) E.push(['people', K('부모님 인원', '인원') + '을 골라 주세요.']);
     if (!S.ed) E.push(['ed', '주문번호를 먼저 확인해 주세요.']);
     d.eds = S.eds; d.photoEds = photoEds();
     if (!S.people || !S.ed) return { E: E, d: d };
@@ -1644,9 +1714,10 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     else if (d.recordDate > S.maxDate) E.push(['recordDate', '시작일은 오늘부터 2주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.']);
 
     if (first) {
-      d.p1Name = val('p1Name'); d.p1Phone = digits(val('p1Phone'));
-      if (!d.p1Name) E.push(['p1Name', '성함을 입력해 주세요.', 1]);
-      if (!okPhone(d.p1Phone)) E.push(['p1Phone', '휴대폰 번호 10~11자리를 확인해 주세요.', 1]);
+      // 아이에게: 첫 번째로 답하시는 분 = 신청하신 분 본인 (동의 페이지도 같은 성함·번호로 받음)
+      d.p1Name = val(S.kid ? 'applicantName' : 'p1Name'); d.p1Phone = digits(val(S.kid ? 'applicantPhone' : 'p1Phone'));
+      if (!S.kid && !d.p1Name) E.push(['p1Name', '성함을 입력해 주세요.', 1]);
+      if (!S.kid && !okPhone(d.p1Phone)) E.push(['p1Phone', '휴대폰 번호 10~11자리를 확인해 주세요.', 1]);
       if (two) {
         d.p2Name = val('p2Name'); d.p2Phone = digits(val('p2Phone'));
         if (!d.p2Name) E.push(['p2Name', '성함을 입력해 주세요.', 2]);
@@ -1661,7 +1732,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     d.questions = []; d.questions2 = [];
     p.forEach(function (pi) {
       var x = setOf(pi), f = x.Q.filter(Boolean).length, nm = x.M.filter(function (m) { return !m; }).length;
-      var who = p.length > 1 ? (pi === 1 ? '첫 번째 부모님: ' : '두 번째 부모님: ') : '';
+      var who = p.length > 1 ? (pi === 1 ? K('첫 번째 부모님: ', '신청하신 분: ') : K('두 번째 부모님: ', '배우자: ')) : '';
       if (f < S.n || nm) E.push(['q', who + (f < S.n ? '질문 ' + (S.n - f) + '개를 더 담아 주세요. ' : '') + (nm ? '방법을 고르지 않은 장이 ' + nm + '개 있어요.' : ''), pi]);
       if (!toneDone(x)) E.push(['tone', who + '말투(존댓말·반말)와 부르는 말을 골라 주세요.', pi]);
       var hn = x.M.filter(function (m) { return m === '손글씨'; }).length;   // 손글씨는 0가지 또는 20가지(이어서 10가지) 이상 — 기록지 택배비 때문
@@ -1696,7 +1767,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (!pm) E.push(['photo', '사진을 넣으실지 골라 주세요.']);
     d.usePhoto = pm === '녹음' || pm === '손글씨';
     d.photoMethod = d.usePhoto ? pm : '';
-    if (d.photoMethod === '손글씨' && p.some(function (pi) { return setOf(pi).M.indexOf('손글씨') < 0; })) E.push(['photo', '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? '부모님마다 ' : '') + '손글씨로 답하는 장이 있어야 해요(' + (S.handMin / 2) + '장 이상).']);
+    if (d.photoMethod === '손글씨' && p.some(function (pi) { return setOf(pi).M.indexOf('손글씨') < 0; })) E.push(['photo', '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? K('부모님마다 ', '두 분 모두 ') : '') + '손글씨로 답하는 장이 있어야 해요(' + (S.handMin / 2) + '장 이상).']);
     d.informed = $('#informed').checked;
     if (!d.informed) E.push(['informed', '확인 칸에 체크해 주세요.']);
     d.privacy = $('#privacy').checked;
@@ -1762,7 +1833,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var how = METHODS.filter(function (m) { return c[m]; }).map(function (m) { return m + ' ' + c[m] + '장'; }).join(' · ');
     $('#doneSum').innerHTML =
       '<div><b>주문번호</b><span>' + esc(d.orderNo) + '</span></div>' +
-      '<div><b>상품</b><span>' + edName() + ' · 질문 ' + S.n + '가지 (' + (d.people === 2 ? '부모님 두 분' : '부모님 한 분') + ')</span></div>' +
+      '<div><b>상품</b><span>' + edName() + ' · 질문 ' + S.n + '가지 (' + (d.people === 2 ? K('부모님 두 분', '함께 · 책 2권') : K('부모님 한 분', '혼자 · 책 1권')) + ')</span></div>' +
       '<div><b>시작일</b><span>' + kday(d.recordDate) + '</span></div>' +
       '<div><b>답하는 방법</b><span>' + esc(how) + '</span></div>' +
       (d.usePhoto ? '<div><b>사진</b><span>' + d.photoEds + '편에 넣음 (이야기 ' + esc(d.photoMethod) + ')</span></div>' : '') +
@@ -1895,7 +1966,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       return;
     }
     if (ST.cur === 0 && !(S.people && S.ed)) {
-      ST.msg.textContent = !S.people ? '부모님 인원을 골라 주세요.' : '주문번호를 확인해 주세요.'; ST.msg.hidden = false; return;
+      ST.msg.textContent = !S.people ? K('부모님 인원', '인원') + '을 골라 주세요.' : '주문번호를 확인해 주세요.'; ST.msg.hidden = false; return;
     }
     $$('.bad').forEach(function (el) { if (stepOfEl(el) === ST.cur) el.classList.remove('bad'); });
     var E = collect().E.filter(function (x) { return stepOfKey(x[0]) === ST.cur; });
