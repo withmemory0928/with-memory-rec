@@ -41,6 +41,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .opt span small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
 .opt.on{border-color:var(--accent);background:var(--on-bg)}
 .sub{display:none;margin-top:10px}
+.ord .det{display:none}
+.ord.on .det{display:block}
+.ord.fixed{background:#F3F0EC;border-color:var(--line);cursor:default}
+.ord.fixed input{opacity:.4;cursor:default}
+#orderCard[hidden]{display:none}
 .notice{display:none;font-size:13px;color:#4A3F38;background:var(--soft);border-radius:10px;padding:11px 13px;margin-top:10px}
 .note{font-size:12.5px;color:var(--sub);margin:10px 2px 0}
 #btn{display:block;width:100%;height:56px;margin-top:18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(156,74,43,.25)}
@@ -87,6 +92,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
     <input type="text" id="name" autocomplete="name" maxlength="30" placeholder="예: 김민지">
     <label class="fl" for="phone">휴대폰 번호</label>
     <input type="tel" id="phone" inputmode="numeric" maxlength="13" placeholder="예: 010-1234-5678" autocomplete="tel">
+  </div>
+
+  <div class="card" id="orderCard" hidden>
+    <h2>어느 신청을 환불하시나요?</h2>
+    <p class="hint" id="orderHint"></p>
+    <div id="orderList"></div>
   </div>
 
   <div class="card" id="scopeCard">
@@ -179,19 +190,47 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
       note: '배우자분이 동의 페이지에서 필수 동의를 하지 않으셨다면' }
   };
   var refuseRest = $('refuseNote').textContent.replace(KIND.p.note, '');
+  // 주문이 확인되기 전에는 부모님·배우자 사유를 빼 둠 (아이에게 고객이 부모님 문구를 먼저 보지 않게). iOS는 option hidden이 안 먹어서 떼었다 붙임
+  var kOpts = Array.prototype.slice.call(document.querySelectorAll('#reason option[data-k]'));
+  var kAfter = kOpts[0].previousElementSibling;
+  kOpts.forEach(function (o) { o.remove(); });
   function setKind(kid) {
     var t = kid ? KIND.a : KIND.p;
-    ['refuse', 'trouble', 'death'].forEach(function (k) { document.querySelector('#reason option[data-k="' + k + '"]').textContent = t[k]; });
+    kOpts.forEach(function (o) { o.textContent = t[o.getAttribute('data-k')]; });
+    if (!kOpts[0].parentNode) kAfter.after.apply(kAfter, kOpts);
     $('refuseNote').textContent = t.note + refuseRest;
   }
-  var lastKey = '';
+  // 어느 신청을 환불하시나요? (2026-12-05 사장님) — 성함·번호로 주문을 찾아 박스로 보여 줌.
+  // 하나면 골라진 채 회색으로 고정, 둘 이상이면 고르게 함. 고른 주문의 상품(부모님께/아이에게)으로 사유 문구를 맞춤
+  var ORDERS = [], lastKey = '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pick() { var r = document.querySelector('input[name="order"]:checked'); return r ? r.value : ''; }
+  function drawOrders() {
+    var one = ORDERS.length === 1;
+    $('orderCard').hidden = !ORDERS.length;
+    $('orderHint').textContent = one ? '이 번호로 확인된 신청이에요.' : '이 번호로 신청이 ' + ORDERS.length + '개 있어요. 환불하실 신청을 골라 주세요.';
+    $('orderList').innerHTML = ORDERS.map(function (o) {
+      return '<label class="opt ord' + (one ? ' fixed on' : '') + '"><input type="radio" name="order" value="' + esc(o.k) + '"' + (one ? ' checked disabled' : '') + '>' +
+        '<span>' + esc(o.name || '신청') + '<small>주문번호 끝 ' + esc(o.k) + '</small>' +
+        '<small class="det">주문일 ' + esc(o.date || '-') + (o.kid ? ' · 아이에게 남기는 이야기' : ' · 부모님께 묻는 이야기') + '</small></span></label>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="order"]'), function (el) {
+      el.addEventListener('change', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.ord'), function (o) { o.classList.toggle('on', o.querySelector('input').checked); });
+        var o = ORDERS.filter(function (x) { return x.k === el.value; })[0];
+        if (o) setKind(o.kid);
+      });
+    });
+    if (one) setKind(ORDERS[0].kid);
+    else if (!ORDERS.length) setKind(false);   // 주문을 못 찾으면 기본(부모님께) 사유로
+  }
   function lookKind() {
     var n = $('name').value.trim(), ph = $('phone').value.replace(/\D/g, '');
     if (!n || !/^01\d{8,9}$/.test(ph) || n + ph === lastKey) return;
     lastKey = n + ph;
     post({ action: 'refundkind', name: n, phone: ph }, 10000)
-      .then(function (r) { if (r && typeof r.kid === 'boolean') setKind(r.kid); })
-      .catch(function () {});
+      .then(function (r) { ORDERS = (r && r.orders) || []; drawOrders(); })
+      .catch(function () { setKind(false); });
   }
   $('name').addEventListener('change', lookKind);
   $('phone').addEventListener('input', lookKind);
@@ -205,6 +244,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
   function check(d) {
     if (!d.name) return { msg: '성함을 입력해 주세요.', el: $('name') };
     if (!/^01\d{8,9}$/.test(d.phone.replace(/\D/g, ''))) return { msg: '휴대폰 번호를 확인해 주세요.', el: $('phone') };
+    if (ORDERS.length > 1 && !d.pick) return { msg: '환불하실 신청을 골라 주세요.', el: $('orderCard') };
     if (!d.scope) return { msg: '어떻게 환불받으실지 골라 주세요.', el: $('scopeCard') };
     if (d.scope === 'one' && !d.who) return { msg: '해지하실 분의 성함을 적어 주세요.', el: $('who') };
     return null;
@@ -226,6 +266,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
       action: 'refund', nonce: nonce,
       name: $('name').value.trim(),
       phone: $('phone').value.trim(),
+      pick: pick(),
       scope: scope(),
       who: $('who').value.trim(),
       reason: $('reason').value,
