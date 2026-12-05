@@ -257,8 +257,7 @@ body{background:#FFFFFF}
         <div class="tags" id="hTags"></div>
       </div>
     </div>
-    <p class="bot" id="bot1" hidden><strong>처음 작성하시나요? 인원을 먼저 확인해 주세요.</strong><span id="bot1Text"></span><br><a id="mypage" href="#" target="_blank" rel="noopener">마이페이지에서 주문 취소하기</a></p>
-    <p class="bot" id="bot6" hidden><strong>마지막 다섯 번째 편이에요.</strong>앞 편에서 고른 질문과 겹치지 않게 골라 주세요. 다섯 편을 모두 마치시면 PDF와 웹책을 보내 드려요.</p>
+    <p class="bot" id="bot1" hidden><strong>처음 작성하시나요? 인원을 먼저 확인해 주세요.</strong><span id="bot1Text"></span><br><a href="refund-request.html" target="_blank" rel="noopener">환불 신청하기</a></p>
 
     <!-- 1. 상품 확인 -->
     <section class="card">
@@ -926,7 +925,6 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
 
   /* ▼ 설정: 운영 시트 Apps Script 웹 앱 주소 (배포 후 받은 /exec 주소로 바꾸세요) */
   var API_URL = 'https://script.google.com/macros/s/AKfycbwsCtsBRr9BASIk1J3XYXgb4OngI7u6iQOUrkQBfBgxXDs6aGOJ-A42PVWRIVJjOZYP/exec';
-  var MYPAGE_URL = 'https://with-memory.com/shop_mypage';
 
   var NUM = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
   var EDN = ['', '첫 번째 편', '두 번째 편', '세 번째 편', '네 번째 편', '다섯 번째 편'];
@@ -1548,8 +1546,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     $('#hTags').innerHTML = tags;
     var b1 = S.ed === 1 && S.people;
     show('#bot1', b1);
-    if (b1) $('#bot1Text').textContent = S.kid ? (two ? '혼자 · 책 1권' : '함께 · 책 2권') + ' 상품으로 알고 구매하셨다면, 작성하기 전에 마이페이지 › 주문 내역에서 주문을 취소한 뒤 그 상품으로 다시 구매해 주세요.' : '부모님 ' + (two ? '한' : '두') + ' 분으로 알고 구매하셨다면, 작성하기 전에 마이페이지 › 주문 내역에서 주문을 취소한 뒤 ' + (two ? '1' : '2') + '인 상품으로 다시 구매해 주세요.';
-    show('#bot6', S.ed === 1 && S.eds === 5);
+    if (b1) $('#bot1Text').textContent = S.kid ? (two ? '혼자 · 책 1권' : '함께 · 책 2권') + ' 상품으로 알고 구매하셨다면, 작성하기 전에 아래에서 환불을 신청하신 뒤 그 상품으로 다시 구매해 주세요.' : '부모님 ' + (two ? '한' : '두') + ' 분으로 알고 구매하셨다면, 작성하기 전에 아래에서 환불을 신청하신 뒤 ' + (two ? '1' : '2') + '인 상품으로 다시 구매해 주세요.';
   }
 
   function before() {
@@ -1600,8 +1597,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (!ready) return;
     var first = S.ed === 1, two = S.people === 2;
     before();
-    $('#basicDesc').textContent = S.kid ? (first ? '신청하신 분 정보와 기록일을 입력해 주세요.' + (two ? ' 배우자 성함과 연락처는 3번에서 적어 주세요.' : '') : '지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.')
-      : first ? '신청하신 분 정보와 기록일을 입력해 주세요. 부모님 성함과 연락처는 3번에서 부모님마다 적어 주세요.' : '부모님 정보는 지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.';
+    $('#basicDesc').textContent = S.kid ? (first ? '신청하신 분 정보와 시작일을 입력해 주세요.' + (two ? ' 배우자 성함과 연락처는 3번에서 적어 주세요.' : '') : '지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.')
+      : first ? '신청하신 분 정보와 시작일을 입력해 주세요. 부모님 성함과 연락처는 3번에서 부모님마다 적어 주세요.' : '부모님 정보는 지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.';
     show('#fApplicantName', first);
     show('#fParticipants', !first && two);
     $('#phone1NewLb').innerHTML = (two ? K('첫 번째 부모님 연락처 변경', '신청하신 분 연락처 변경') : K('부모님 연락처 변경', '연락처 변경')) + ' <small>바뀐 경우에만</small>';
@@ -1850,7 +1847,6 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     S.nonce = uid();
     var today = new Date();
     setDateMin(false);
-    $('#mypage').href = MYPAGE_URL;
 
     initWidget();
     initSteps();
@@ -1907,7 +1903,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var f = $('#f'), secs = Array.prototype.filter.call(f.querySelectorAll('section.card'), function () { return true; });
     var s1 = secs[0], s2 = $('#basicDesc').closest('section');
     ST.steps = [
-      [f.querySelector('.hero'), $('#bot1'), $('#bot6'), s1],
+      [f.querySelector('.hero'), $('#bot1'), s1],
       [$('#before'), s2],
       [$('#secQ')],
       [$('#secMore')],
