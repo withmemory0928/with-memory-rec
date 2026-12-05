@@ -1063,7 +1063,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function setDateMin(hasHand) {
     var base = ymd(addDays(new Date(), 3)), m = hasHand ? handMin() : base;
     if (m < base) m = base;
-    S.minDate = m; $('#recordDate').min = m;
+    S.minDate = m; S.minHand = m > base; $('#recordDate').min = m;
     S.maxDate = ymd(addDays(new Date(), 14)); $('#recordDate').max = S.maxDate;
     $('#dateHelp').textContent = (hasHand
       ? '손글씨로 답하는 장이 있어 기록지 인쇄·발송 일정에 맞춰 ' + kday(m) + '부터 고를 수 있어요.'
@@ -1760,7 +1760,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     setDateMin(allM().indexOf('손글씨') > -1);   // 접수 시각 기준으로 다시 계산
     d.recordDate = val('recordDate');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.recordDate)) E.push(['recordDate', '시작일을 골라 주세요.']);
-    else if (d.recordDate < S.minDate) E.push(['recordDate', kday(S.minDate) + '부터 고를 수 있어요.']);
+    else if (d.recordDate < S.minDate) E.push(['recordDate', (S.minHand ? '손글씨 기록지를 보내 드려야 해서 시작일은 ' : '') + kday(S.minDate) + '부터 고를 수 있어요.']);
     else if (d.recordDate > S.maxDate) E.push(['recordDate', '시작일은 오늘부터 2주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.']);
 
     if (first) {
@@ -2016,7 +2016,16 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       ST.msg.textContent = !S.people ? K('부모님 인원', '인원') + '을 골라 주세요.' : '주문번호를 확인해 주세요.'; ST.msg.hidden = false; return;
     }
     $$('.bad').forEach(function (el) { if (stepOfEl(el) === ST.cur) el.classList.remove('bad'); });
-    var E = collect().E.filter(function (x) { return stepOfKey(x[0]) === ST.cur; });
+    var all = collect().E, E = all.filter(function (x) { return stepOfKey(x[0]) === ST.cur; });
+    // 앞 화면 칸이 지금 고른 것 때문에 틀려지면(손글씨를 골라 시작일이 늦어짐 등) 제출 전에 바로 그 화면으로
+    var back = E.length ? null : all.filter(function (x) { var k = stepOfKey(x[0]); return k >= 0 && k < ST.cur; })[0];
+    if (back) {
+      stepGo(stepOfKey(back[0]));
+      var be = setBad(back[0], back[1]);
+      ST.msg.textContent = back[1]; ST.msg.hidden = false;
+      if (be && be.offsetParent) be.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (E.length) {
       var pg = 0; E.forEach(function (x) { if (!pg && x[2]) pg = x[2]; });
       var moved = pg && ST.cur === 2 && pg !== S.cur;   // 다음 부모님(배우자) 차례로 넘어가면 그 화면 맨 위부터
