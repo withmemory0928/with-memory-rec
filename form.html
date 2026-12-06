@@ -1896,7 +1896,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     else if (bothP() && !apartVal()) { var sum = hs[0] + hs[1]; if (sum && sum < hN.all) E.push(['qm', '두 분 손글씨를 합해 ' + ph + hN.all + '장 이상 골라 주세요. 지금은 ' + sum + '장이에요.', lastP]); }
     else p.forEach(function (pi, k) {
       var who = p.length > 1 ? (pi === 1 ? K('첫 번째 부모님: ', '신청하신 분: ') : K('두 번째 부모님: ', '배우자: ')) : '';
-      if (hs[k] && hs[k] < hN.one) E.push(['qm', who + '손글씨는 ' + ph + hN.one + '장 이상 골라 주세요. 지금은 ' + hs[k] + '장이에요.', apartAsk() ? lastP : pi]);   // 같은 주소인지 마지막 분 화면에서 물었으면 거기서 두 분 것을 함께 보여 줌
+      if (hs[k] && hs[k] < hN.one) E.push(['qm', who + '손글씨는 ' + ph + hN.one + '장 이상 골라 주세요. 지금은 ' + hs[k] + '장이에요.', pi]);   // 모자란 분의 방법 화면으로 옮겨 감 (2026-12-06)
     });
 
     var AM = allM(), hasCall = AM.indexOf('전화') > -1, hasHand = AM.indexOf('손글씨') > -1;
@@ -2148,7 +2148,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (ST.cur === 2) {
       var pl = parts(), at = pl.indexOf(S.cur);
       var mine = E.filter(function (x) { return (!x[2] || x[2] === S.cur) && subOfKey(x[0]) === S.sub; });
-      if (mine.length) { S.showNeed = true; board(); stepMsg(mine); return; }
+      if (mine.length) { S.showNeed = true; board(); stepMsg(mine); if (S.sub === 2) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }   // 방법 화면이면 맨 위로 (손글씨 장 수 등)
       if (S.sub < 2) { qGo(S.cur, S.sub + 1); return; }
       if (at < pl.length - 1) { qGo(pl[at + 1], 0); return; }
       if (E.length) { qGo(E[0][2] || S.cur, subOfKey(E[0][0])); S.showNeed = true; board(); stepMsg([E[0]]); return; }
