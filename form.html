@@ -141,8 +141,9 @@ input[type=date].in{line-height:50px}
 .wmf-sheet.mrow .wmf-sheet-m button{padding:0 12px;min-width:0}
 .wmf-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .wmf-pick-l{padding:16px;background:var(--soft);border-radius:10px}
-.wmf-topics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.wmf-topics button{min-height:32px;padding:0 15px;border:1px solid #E2D8CF;border-radius:999px;background:#fff;color:#6E655E;font-size:13.5px}
+.wmf-topics{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);justify-content:start;gap:6px;margin:0 -16px 12px;padding:0 16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}   /* 분야는 두 줄, 옆으로 밀어서 (2026-12-06) */
+.wmf-topics::-webkit-scrollbar{display:none}
+.wmf-topics button{white-space:nowrap;min-height:32px;padding:0 15px;border:1px solid #E2D8CF;border-radius:999px;background:#fff;color:#6E655E;font-size:13.5px}
 .wmf-topics button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 /* 추천 질문: 한 화면에 3개, 질문 카드를 누르면 담김, 옆으로 밀어 넘기기 (2026-11-28) */
 .wmf-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;touch-action:pan-y}
@@ -155,11 +156,10 @@ input[type=date].in{line-height:50px}
 .wmf-list li.on{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default}
 .wmf-list li.on b{color:#fff}
 .wmf-list li.empty{cursor:default;border-style:dashed;color:var(--mute)}
-.wmf-list.sw-n{animation:swN .28s ease-out}
-.wmf-list.sw-p{animation:swP .28s ease-out}
-@keyframes swN{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
-@keyframes swP{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.wmf-list.sw-n,.wmf-list.sw-p{animation:none}}
+html.wmf-lock,html.wmf-lock body{overflow:hidden}   /* 창이 열려 있으면 뒤 화면은 움직이지 않게 */
+.wmf-page{display:inline-block}
+.wmf-page.bump{animation:bump .45s ease-out}
+@keyframes bump{0%{transform:scale(1.35);color:var(--accent);font-weight:700}100%{transform:none}}
 .wmf-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 .wmf-nav .wmf-btn-s{min-width:96px}
 .wmf-dots{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -198,7 +198,7 @@ input[type=date].in{line-height:50px}
 .wmf-pick-l:not(.open){display:none}
 /* 질문 고르는 창: 빈 칸을 누르면 아래에서 올라옴 (PC도 같게) */
 @media all{
-  .wmf-pick-l.open{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:640px;margin:0 auto;max-height:78vh;overflow:auto;border-radius:16px 16px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgba(43,38,34,.35)}
+  .wmf-pick-l.open{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:640px;margin:0 auto;max-height:78vh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgba(43,38,34,.35)}
   .wmf-pick-l.open .wmf-sheet-top{display:flex;position:sticky;top:-16px;z-index:2;margin:-16px -16px 12px;padding:16px 16px 12px;background:var(--soft);border-bottom:1px solid var(--line)}   /* 창을 내려도 몇 번째 장·닫기는 늘 위에 */
 }
 .wmf-slot{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid transparent;border-radius:8px;font-size:14.5px;line-height:1.6}
@@ -244,7 +244,7 @@ body{background:#FFFFFF}
 .wrap{max-width:640px}
 #f > section.card,#main > section.card{border:0;border-radius:0;padding:24px 0 8px;background:transparent;margin:0}
 .stepoff{display:none!important}
-.st-top{position:sticky;top:0;z-index:20;background:#FFFFFF;margin:0 -16px 8px;padding:env(safe-area-inset-top) 0 0}
+.st-top{position:sticky;top:0;z-index:20;background:#FFFFFF;margin:0 -16px 8px;padding:env(safe-area-inset-top) 0 8px}   /* 아래 8px 흰 띠: 내린 글이 진행 막대에 바로 겹쳐 보이지 않게 */
 .st-bar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
 .st-back{width:48px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:8px}
 .st-back:disabled{opacity:.3}
@@ -1264,7 +1264,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function qGo(p, sub) {
     if (p !== S.cur) goPage(p, false);
     S.sub = sub; S.showNeed = false; S.target = -1;
-    $('.wmf-pick-l').classList.remove('open');
+    $('.wmf-pick-l').classList.remove('open'); lock(false);
     qUI(); board();
     if (ST.msg) ST.msg.hidden = true;
     window.scrollTo(0, 0);
@@ -1278,7 +1278,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     var w = toneDone(S) ? WHO[S.tone][S.who] : ordName();
     $('#sameT').textContent = w + '께도 같은 질문을 드릴까요?';
     $('#sameD').textContent = K('첫 번째 부모님', '신청하신 분') + '께 드린 질문 ' + a.Q.filter(Boolean).length + '가지를 그대로 담아요. 담은 뒤에 몇 장만 바꿔도 돼요.';
-    show('#sameAsk', true);
+    show('#sameAsk', true); lock(true);
   }
   function copyFirst() {
     var map = rev(), a = setOf(parts()[0]);
@@ -1430,7 +1430,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
 
   var PER = 3;   // 한 화면에 질문 3개 (고를 게 적을수록 빨리 고름)
   function pages() { return Math.max(1, Math.ceil(S.order.length / PER)); }
-  function list(dir) {
+  function list() {
     var ul = $('#wList');
     if (!BANK.length) { ul.innerHTML = '<li class="empty" data-ux="off"><span>추천 질문을 불러오지 못했어요. 아래에 직접 써 주세요.</span></li>'; return; }
     var h = '', items = S.order.slice(PER * S.page, PER * S.page + PER);
@@ -1439,13 +1439,30 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       h += '<li data-i="' + bi + '" data-ux="off" role="button" tabindex="0" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '><span>' + esc(q) + '</span><b>' + (on ? '담음 ✓' : '+ 담기') + '</b></li>';
     });
     ul.innerHTML = h;
-    if (dir) { ul.classList.remove('sw-n', 'sw-p'); void ul.offsetWidth; ul.classList.add(dir > 0 ? 'sw-n' : 'sw-p'); }
     $('#wPage').textContent = (S.page + 1) + ' / ' + pages();
   }
   function turn(d) {   // d = 1 다음, -1 이전. 끝에서 다음을 누르면 새로 섞어 처음부터
     if (d > 0) { S.page++; if (S.page >= pages()) { shuffle(S.order); S.page = 0; } }
     else S.page = S.page > 0 ? S.page - 1 : pages() - 1;
-    list(d);
+    slide(d);
+  }
+  // 넘길 때: 지금 질문 3개가 밀려 나가고 다음 3개가 반대쪽에서 들어옴 + 쪽 번호가 잠깐 커짐 (넘어간 걸 알 수 있게)
+  var REDUCE = window.matchMedia('(prefers-reduced-motion:reduce)');
+  function slide(d) {
+    var ul = $('#wList'), pg = $('#wPage');
+    if (REDUCE.matches) { list(); return; }
+    clearTimeout(ul._t1); clearTimeout(ul._t2);
+    ul.style.transition = 'transform .16s ease-in, opacity .16s ease-in';
+    ul.style.transform = 'translateX(' + (d > 0 ? -60 : 60) + '%)'; ul.style.opacity = '0';
+    ul._t1 = setTimeout(function () {
+      list();
+      ul.style.transition = 'none'; ul.style.transform = 'translateX(' + (d > 0 ? 60 : -60) + '%)';
+      void ul.offsetWidth;
+      ul.style.transition = 'transform .28s ease-out, opacity .28s ease-out'; ul.style.transform = ''; ul.style.opacity = '';
+      pg.classList.remove('bump'); void pg.offsetWidth; pg.classList.add('bump');
+      if (navigator.vibrate) navigator.vibrate(8);
+      ul._t2 = setTimeout(function () { ul.style.transition = ''; }, 300);
+    }, 160);
   }
   function reorder() { S.order = shuffle(pool(S.topic)); S.page = 0; list(); }
 
@@ -1462,13 +1479,14 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     return true;
   }
   // 빈 칸을 누르면 추천 질문 창이 화면 아래에서 올라옴 (긴 목록을 위아래로 오가지 않게)
+  function lock(on) { document.documentElement.classList.toggle('wmf-lock', on); }
   function sheetOpen() { return $('.wmf-pick-l').classList.contains('open'); }
   function nextEmpty(i) { for (var k = 1; k <= S.n; k++) { var j = (i + k) % S.n; if (!S.Q[j]) return j; } return -1; }
   function sheetTitle() { if (S.target > -1) $('#wSheetT').textContent = (Math.floor(S.target / 2) + 1) + '번째 장 ' + (S.target % 2 ? '뒷면' : '앞면') + '에 담겨요'; }
-  function openSheet() { $('.wmf-pick-l').classList.add('open'); sheetTitle(); }
+  function openSheet() { $('.wmf-pick-l').classList.add('open'); lock(true); sheetTitle(); }
   function closeSheet() {
     var t = S.target;
-    $('.wmf-pick-l').classList.remove('open'); S.target = -1; board();
+    $('.wmf-pick-l').classList.remove('open'); lock(false); S.target = -1; board();
     var el = $('[data-slot="' + t + '"]') || $('[data-del="' + Math.max(0, t - 1) + '"]');
     if (el) el.scrollIntoView({ block: 'center' });
   }
@@ -1515,12 +1533,19 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     });
     // 옆으로 밀어 넘기기 (손가락·마우스 모두). 위아래 스크롤은 그대로
     $('#wList').addEventListener('pointerdown', function (e) { swX = e.clientX; swY = e.clientY; swiped = false; });
+    $('#wList').addEventListener('pointermove', function (e) {   // 미는 동안 질문이 손가락을 따라 옴
+      if (swX === null) return;
+      var dx = e.clientX - swX, ul = $('#wList');
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - swY)) { ul.style.transition = 'none'; ul.style.transform = 'translateX(' + dx + 'px)'; ul.style.opacity = Math.max(.3, 1 - Math.abs(dx) / 300); }
+    });
     $('#wList').addEventListener('pointerup', function (e) {
       if (swX === null) return;
       var dx = e.clientX - swX, dy = e.clientY - swY; swX = null;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; turn(dx < 0 ? 1 : -1); }
+      else back0();
     });
-    $('#wList').addEventListener('pointercancel', function () { swX = null; });
+    function back0() { var ul = $('#wList'); if (!ul.style.transform) return; ul.style.transition = 'transform .2s ease-out, opacity .2s ease-out'; ul.style.transform = ''; ul.style.opacity = ''; }
+    $('#wList').addEventListener('pointercancel', function () { swX = null; back0(); });
     $('#wMore').addEventListener('click', function () { turn(1); });
     $('#wPrev').addEventListener('click', function () { turn(-1); });
     $('#wBoard').addEventListener('click', function (e) {
@@ -1540,7 +1565,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     });
     $('#sameAsk').addEventListener('click', function (e) {
       var b = e.target.closest('[data-same]'); if (!b) return;
-      show('#sameAsk', false);
+      show('#sameAsk', false); lock(false);
       if (b.getAttribute('data-same') === '1') copyFirst();
     });
     $('#applicantPhone').addEventListener('change', fetchNames);
