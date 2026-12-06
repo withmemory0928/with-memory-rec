@@ -659,6 +659,7 @@ button{font-family:inherit;cursor:pointer}
         return call({ action: 'submit' });
       }).then(function (r) {
         dim.remove();
+        if (r.ok) try { fetch('https://script.google.com/macros/s/AKfycbwsCtsBRr9BASIk1J3XYXgb4OngI7u6iQOUrkQBfBgxXDs6aGOJ-A42PVWRIVJjOZYP/exec?kick=1', { mode: 'no-cors' }); } catch (e) {}   // 제출 알림톡 바로 (메인 웹앱)
         if (r.ok || r.code === 'submitted') simple('제출이 끝났어요', '소중한 이야기 들려주셔서 고맙습니다.', true);
         else if ((r.code === 'closed' || r.code === 'paused')) location.reload();
         else say(submitErr(r.code));
