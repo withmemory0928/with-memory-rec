@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>위드메모리 · 정보 입력</title>
 <meta property="og:title" content="위드메모리 · 정보 입력">
@@ -123,6 +123,12 @@ input[type=date].in{line-height:50px}
 .wmf-tone-r b{display:block;margin:0 0 8px;font-size:15px}
 .wmf-tone-r .wmf-sheet-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wmf-tone-r .wmf-sheet-m button{min-height:48px;font-size:16px;padding:0 8px;min-width:0}
+.wmf-apart{margin:0 0 24px;padding:16px;border:1px solid var(--accent);border-radius:8px}
+.wmf-apart b{display:block;margin:0 0 8px;font-size:16px}
+.wmf-apart p{margin:0 0 12px;font-size:14px;color:var(--mute);line-height:1.6}
+.wmf-apart .wmf-sheet-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wmf-apart .wmf-sheet-m button{min-height:48px;padding:0 8px;min-width:0;font-size:14.5px}
+.wmf-same{margin:0 0 24px;min-height:44px;border-color:var(--accent);color:var(--accent)}
 .wmf-cover{margin:8px 0 0;padding:12px 16px;border-radius:8px;background:var(--soft);font-size:14px;color:var(--mute);line-height:1.6}
 .wmf-ask{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,38,34,.35)}
 .wmf-ask[hidden]{display:none}
@@ -156,6 +162,7 @@ input[type=date].in{line-height:50px}
 .wmf-list li.on{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default}
 .wmf-list li.on b{color:#fff}
 .wmf-list li.empty{cursor:default;border-style:dashed;color:var(--mute)}
+html{touch-action:manipulation}   /* 두 번 눌러도 확대되지 않게 (2026-12-06) */
 html.wmf-lock,html.wmf-lock body{overflow:hidden}   /* 창이 열려 있으면 뒤 화면은 움직이지 않게 */
 .wmf-page{display:inline-block}
 .wmf-page.bump{animation:bump .45s ease-out}
@@ -175,6 +182,7 @@ html.wmf-lock,html.wmf-lock body{overflow:hidden}   /* 창이 열려 있으면 �
 .wmf-btn-t{background:none;border:0;color:var(--mute);font-size:13.5px;padding:0 4px 0 12px;text-decoration:underline;text-underline-offset:3px}
 .wmf-bar{margin:0 0 16px;flex-wrap:nowrap}
 #wClear{min-width:7.5em;white-space:nowrap}
+#wFillAll{min-height:36px;padding:0 16px;font-size:13.5px}
 .wmf-count{font-size:16px;font-weight:700}
 .wmf-all{margin:0 0 8px;padding:16px;border-radius:8px;background:var(--soft);font-size:15px}
 .wmf-all b{display:block;margin:0 0 12px}
@@ -386,6 +394,7 @@ body{background:#FFFFFF}
         <h2 class="sec-h"><span class="n">3</span><span id="qTitle">질문 고르기</span></h2>
         <p class="sec-d q1" id="kidTip" hidden>아이가 커서 엄마·아빠에게 물어볼 것 같은 질문, 아이가 궁금해할 것 같은 질문을 아이의 눈으로 골라 주세요. 답은 아이에게 이야기하듯 남겨 주시면 돼요.</p>
         <p class="sec-d q1 q2" id="qHelp"></p>
+        <button type="button" class="wmf-btn-s q1 wmf-same" id="wSame" hidden></button>
         <div id="gP1" class="q0">
           <div class="fld" data-k="p1Name">
             <label class="lb" for="p1Name" id="p1NameLb">부모님 성함<i>*</i></label>
@@ -416,7 +425,7 @@ body{background:#FFFFFF}
           <p class="wmf-tone-ex"><span data-kid="아이가 엄마·아빠에게 묻는 말로 질문이 바뀌어 책에도 그대로 실려요.">고르신 말로 질문이 바뀌어 책에도 그대로 실려요.</span></p>
           <div class="wmf-tone-r"><b>말투</b><span class="wmf-sheet-m" id="wToneT"><button type="button" data-tone="존">존댓말</button><button type="button" data-tone="반">반말</button></span></div>
           <div class="wmf-tone-r"><b>부르는 말</b><span class="wmf-sheet-m" id="wToneW"></span></div>
-          <p class="wmf-cover">책 표지의 <span id="wCover">‘○○의 이야기’</span>에도 이 부르는 말이 들어가요.</p>
+          <p class="wmf-cover">책 표지 <span id="wCover">‘○○의 이야기’</span>에 부르는 말이 들어가요.</p>
           <p class="fe"></p>
         </div>
         <div class="wmf-pick">
@@ -428,10 +437,15 @@ body{background:#FFFFFF}
             <div class="wmf-own-w"><input type="text" class="in" id="wOwn" maxlength="80" placeholder="질문 직접 작성하기" enterkeyhint="done"><button type="button" class="wmf-btn-s" id="wOwnAdd">담기</button></div>
           </div>
           <div>
-            <div class="wmf-row wmf-bar q1"><b class="wmf-count" id="wCount">0 / 20</b><span><button type="button" class="wmf-btn-t" id="wFillAll">빈 칸 골고루 채우기</button><button type="button" class="wmf-btn-t" id="wClear">모두 비우기</button></span></div>
+            <div class="wmf-row wmf-bar q1"><b class="wmf-count" id="wCount">0 / 20</b><span><button type="button" class="wmf-btn-s primary" id="wFillAll" data-ux="off">빈 칸 골고루 채우기</button><button type="button" class="wmf-btn-t" id="wClear">모두 비우기</button></span></div>
             <div class="q2" data-k="qm">
               <div class="wmf-all"><b>모든 장을 같은 방법으로</b><span class="wmf-sheet-m"><button type="button" data-all="녹음">녹음</button><button type="button" data-all="손글씨">손글씨</button></span></div>
               <p class="wmf-legend"><b>녹음</b> 링크를 열어 직접 녹음해요. 스마트폰이 어려우시면 신청하신 분 휴대폰으로 함께 녹음하셔도 돼요.<br><b>손글씨</b> 기록지를 우편으로 보내 드려요. <span id="handRule"></span></p>
+            </div>
+            <div class="wmf-apart q2" id="wApart" data-k="apart" hidden>
+              <b>두 분이 같은 주소에서 기록지를 받으시나요?</b>
+              <p>같은 주소면 두 분 손글씨를 합해 <span id="apartN"></span>장 이상이면 되고, 따로 받으시면 손글씨를 고른 분마다 <span id="apartS"></span>장 이상이어야 해요.</p>
+              <span class="wmf-sheet-m"><button type="button" data-apart="0">네, 같이 받아요</button><button type="button" data-apart="1">아니요, 따로 받아요</button></span>
             </div>
             <div class="wmf-board q1 q2" id="wBoard"></div>
             <p class="wmf-status q1 q2" id="wStatus"></p>
@@ -1260,6 +1274,9 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       : sub === 1 ? (w ? w + '께 드릴 ' : '') + '질문 ' + S.n + '가지'
       : who + (jong(who) ? '은' : '는') + ' 어떻게 답하실까요?';
     $('#qHelp').textContent = sub === 1 ? '빈 칸을 누르고 질문을 골라 주세요.' + photoNote(S.n) : sub === 2 ? '장마다 바꿀 수도 있어요.' : '';
+    var pl = parts();
+    show('#wSame', S.cur !== pl[0]);
+    $('#wSame').textContent = K('첫 번째 부모님', '신청하신 분') + '과 같은 질문으로 채우기';
   }
   function qGo(p, sub) {
     if (p !== S.cur) goPage(p, false);
@@ -1271,9 +1288,10 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (sub === 1) askSame();
   }
   // 두 번째 분 질문 화면에 처음 들어오면: 첫 번째 분과 같은 질문을 드릴지 물음 (말투·부르는 말은 이 분 것으로)
-  function askSame() {
+  function askSame(force) {
     var pl = parts(), a = setOf(pl[0]);
-    if (S.cur === pl[0] || S.asked[S.cur] || S.Q.some(Boolean) || !a.Q.some(Boolean)) return;
+    if (S.cur === pl[0] || !a.Q.some(Boolean)) { if (force) toast(K('첫 번째 부모님', '신청하신 분') + ' 질문을 먼저 골라 주세요.'); return; }
+    if (!force && (S.asked[S.cur] || S.Q.some(Boolean))) return;
     S.asked[S.cur] = 1;
     var w = toneDone(S) ? WHO[S.tone][S.who] : ordName();
     $('#sameT').textContent = w + '께도 같은 질문을 드릴까요?';
@@ -1362,6 +1380,12 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function pool(topic) { var a = []; BANK.forEach(function (b, i) { if (topic < 0 ? !b.s : b.t === topic) a.push(i); }); return a; }
   function unused(list) { list = shuffle(list.slice()); for (var i = 0; i < list.length; i++) { var q = txt(list[i]); if (S.Q.indexOf(q) < 0) return q; } return ''; }
 
+  // 손글씨 기준 (약관 제4조 제3항, 2026-12-06): 같은 주소면 두 분 합산, 따로 사시면 분마다. 정보입력.js wfHandAllOk_와 같음
+  function bothP() { return S.people === 2 && parts().length === 2; }
+  function handNeed() { var one = S.handMin / 2; return { one: one, all: bothP() && S.ed !== 1 ? one * 2 : one }; }
+  function handOf(pi) { return setOf(pi).M.filter(function (m) { return m === '손글씨'; }).length + (S.photoM === '손글씨' ? photoEds() : 0); }
+  function apartVal() { return S.apartSrv === true || S.apartSrv === false ? S.apartSrv : S.apart; }
+  function apartAsk() { return bothP() && S.apartSrv !== true && S.apartSrv !== false && parts().some(function (p) { return handOf(p) > 0; }); }
   // 질문 수: 20 × 편수 − 2 × 사진 편수 (정보입력.js wfQCount_와 같음)
   function photoEds() { return S.photoLeft || 0; }   // 사진은 구매한 편 수 그대로 (고르지 않음, 2026-12-06)
   function qCount() { return 20 * (S.eds || 1) - 2 * photoEds(); }
@@ -1415,14 +1439,21 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       h += '</span></div>' + pt + (ps === 0 && S.people === 2 ? '<br><small>사진 장 방법은 두 분이 같아요.</small>' : '') + '</div>';
     }
     $('#wBoard').innerHTML = h;
-    $('#handRule').textContent = '손글씨는 ' + (photoEds() ? '사진 장을 포함해 ' : '') + (S.handMin / 2) + '장 이상일 때 고를 수 있어요.';
+    var hN = handNeed(), split = bothP() && hN.one !== hN.all;
+    $('#handRule').textContent = '손글씨는 ' + (photoEds() ? '사진 장을 포함해 ' : '') + (split ? '두 분이 같은 주소면 합해서 ' + hN.all + '장, 따로 받으시면 한 분마다 ' + hN.one + '장' : hN.all + '장') + ' 이상일 때 고를 수 있어요.' + (bothP() && !split ? ' 두 분이 같은 주소면 합해서 세요.' : '');
+    var pl = parts(), ask = mode && S.cur === pl[pl.length - 1] && apartAsk();
+    show('#wApart', ask);
+    if (ask) {
+      $('#apartN').textContent = handNeed().all; $('#apartS').textContent = handNeed().one;
+      $$('[data-apart]').forEach(function (b) { var on = S.apart !== null && String(+S.apart) === b.getAttribute('data-apart'); b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); });
+    }
     $$('[data-all]').forEach(function (x) { var m = x.getAttribute('data-all'), on = !photoEds() || S.photoM === m; for (var k = 0; k < S.n / 2; k++) if (S.M[k] !== m) on = false; x.classList.toggle('on', on); });
     sheetTitle();
     var f = filled(), nm = noMethod(), st = $('#wStatus');
     $('#wCount').textContent = f + ' / ' + S.n;
     var left = mode ? nm : S.n - f;
     st.textContent = left ? (mode ? '방법을 고르지 않은 장 ' + nm + '장' : '질문 ' + left + '개 남음') : mode ? '모든 장의 방법을 골랐어요.' : '질문을 모두 담았어요.';
-    st.className = 'wmf-status' + (left ? '' : ' ok');
+    st.classList.toggle('ok', !left);
     list();
     conditional();
     saveDraft();
@@ -1563,6 +1594,11 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       if (photoEds()) S.photoM = b.getAttribute('data-all');
       S.dirty = true; board();
     });
+    $('#wSame').addEventListener('click', function () { askSame(true); });
+    $('#wApart').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-apart]'); if (!b) return;
+      S.apart = b.getAttribute('data-apart') === '1'; S.dirty = true; board();
+    });
     $('#sameAsk').addEventListener('click', function (e) {
       var b = e.target.closest('[data-same]'); if (!b) return;
       show('#sameAsk', false); lock(false);
@@ -1681,8 +1717,14 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     show('#fCallTime', hasCall);
     show('#fPhone1New', !first && p.indexOf(1) > -1);
     show('#fPhone2New', !first && two && p.indexOf(2) > -1);
-    show('#fA1', hasHand && (first || p.indexOf(1) > -1));
-    show('#fA2', hasHand && two && (first || p.indexOf(2) > -1));
+    // 첫 상품: 같은 주소면 주소 한 칸, 따로 받으시면 손글씨를 고른 분마다 (이어서는 바뀐 경우에만 적는 칸 그대로)
+    var ap = first && bothP() && apartVal() === true, h1 = handOf(1) > 0, h2 = two && handOf(2) > 0;
+    show('#fA1', hasHand && (first || p.indexOf(1) > -1) && (!ap || h1));
+    show('#fA2', hasHand && two && (first ? ap && h2 : p.indexOf(2) > -1));
+    if (first) {
+      $('#a1Lb').innerHTML = (ap ? K('첫 번째 부모님 주소', '신청하신 분 주소') : two ? '기록지 받으실 주소' : K('부모님 주소', '기록지 받으실 주소')) + '<i>*</i>';
+      $('#a2Lb').innerHTML = K('두 번째 부모님 주소', '배우자 주소') + '<i>*</i>';
+    }
     show('#fPickup', hasHand);
     setDateMin(hasHand);
     var pk = photoEds();
@@ -1724,7 +1766,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     $('#informedText').classList.toggle('short', !first);   // 2편부터는 한 줄이라 스크롤 없음
     show('#informedHint', first);
     $('#applicantPhoneHelp').textContent = first ? '진행 안내를 이 번호로 보내 드려요. 구매하실 때 적은 번호와 같게 적어 주세요.' : '처음 신청하실 때 적은 번호와 같게 적어 주세요. 이 번호로 지난 편 정보를 찾아요.';
-    S.sets = {}; S.cur = parts()[0]; S.sub = 0; S.asked = {}; S.pnames = null; S.namesFor = ''; S.photoM = ''; partLabels();
+    S.sets = {}; S.cur = parts()[0]; S.sub = 0; S.asked = {}; S.apart = null; S.pnames = null; S.namesFor = ''; S.photoM = ''; partLabels();
     loadTone();
     S.n = 0; S.Q = []; S.M = [];
     setCount(qCount());
@@ -1750,7 +1792,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       S.range = [Math.max(1, from), Math.min(5, to)];
       S.done = (r.done || []).map(Number);
       S.photoLeft = Number(r.photoLeft) || 0;
-      S.prevTone = r.tone || {};   // 지난 편 말투·부르는 말 → 다음 편 기본값
+      S.prevTone = r.tone || {};
+      S.apartSrv = r.apart === true || r.apart === false ? r.apart : null;   // 이어서: 지난 편에 따로 사셨는지   // 지난 편 말투·부르는 말 → 다음 편 기본값
       S.eds = Number(r.eds) || (S.range[1] - S.range[0] + 1); S.handMin = Number(r.handMin) || (S.range[0] === 1 ? 30 : 10 * S.eds);
       S.ed = S.range[0];   // 한 번에 배송: 이 주문의 첫 편 번호로 한 번 접수
     } else {
@@ -1836,14 +1879,22 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       if (f < S.n) E.push(['q', who + '질문 ' + (S.n - f) + '개를 더 담아 주세요.', pi]);
       if (nm) E.push(['qm', who + '방법을 고르지 않은 장이 ' + nm + '개 있어요.', pi]);
       if (!toneDone(x)) E.push(['tone', who + '말투(존댓말·반말)와 부르는 말을 골라 주세요.', pi]);
-      var hn = x.M.filter(function (m) { return m === '손글씨'; }).length + (S.photoM === '손글씨' ? photoEds() : 0);   // 손글씨는 0장 또는 사진 장 포함 15장(이어서 신청 질문 장 수의 절반) 이상 — 약관 제4조 제3항
-      if (hn && hn * 2 < S.handMin) E.push(['qm', who + '손글씨는 ' + (photoEds() ? '사진 장을 포함해 ' : '') + (S.handMin / 2) + '장 이상 골라 주세요. 지금은 ' + hn + '장이에요.', pi]);
       if (pi === p[0] && photoEds() && !S.photoM) E.push(['qm', '사진 장의 방법(녹음·손글씨)을 골라 주세요.', pi]);
       var list = [];
       for (var s = 0; s < S.n / 2; s++) list.push({ m: x.M[s], f: x.Q[2 * s], b: x.Q[2 * s + 1] });
       if (pi === 1) { d.questions = list; d.tone = x.tone; d.who = x.who; }   // 말투·부르는 말 (다음 편 기본값용)
       else { d.questions2 = list; d.tone2 = x.tone; d.who2 = x.who; }
     });
+
+    // 손글씨는 0장 또는 사진 장 포함 15장(이어서 신청 질문 장 수의 절반) 이상 — 같은 주소면 두 분 합산, 따로면 분마다 (약관 제4조 제3항)
+    var hs = p.map(handOf), hN = handNeed(), lastP = p[p.length - 1], ph = photoEds() ? '사진 장을 포함해 ' : '';
+    if (apartAsk() && apartVal() === null) E.push(['qm', '두 분이 같은 주소에서 기록지를 받으시는지 골라 주세요.', lastP]);
+    else if (bothP() && !apartVal()) { var sum = hs[0] + hs[1]; if (sum && sum < hN.all) E.push(['qm', '두 분 손글씨를 합해 ' + ph + hN.all + '장 이상 골라 주세요. 지금은 ' + sum + '장이에요.', lastP]); }
+    else p.forEach(function (pi, k) {
+      var who = p.length > 1 ? (pi === 1 ? K('첫 번째 부모님: ', '신청하신 분: ') : K('두 번째 부모님: ', '배우자: ')) : '';
+      if (hs[k] && hs[k] < hN.one) E.push(['qm', who + '손글씨는 ' + ph + hN.one + '장 이상 골라 주세요. 지금은 ' + hs[k] + '장이에요.', apartAsk() ? lastP : pi]);   // 같은 주소인지 마지막 분 화면에서 물었으면 거기서 두 분 것을 함께 보여 줌
+    });
+    if (photoEds() && S.photoM === '손글씨' && p.some(function (pi) { return setOf(pi).M.indexOf('손글씨') < 0; })) E.push(['qm', '사진 이야기를 손글씨로 남기려면 ' + (p.length > 1 ? K('부모님마다', '두 분 모두') + ' ' : '') + '손글씨로 답하는 장이 있어야 해요.', lastP]);
 
     var AM = allM(), hasCall = AM.indexOf('전화') > -1, hasHand = AM.indexOf('손글씨') > -1;
     var ct = radio('callTime');
@@ -1858,13 +1909,15 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     }
     d.addr1 = ''; d.addr2 = ''; d.pickup = '';
     if (hasHand) {
-      if (first || p.indexOf(1) > -1) d.addr1 = addrVal('a1');
-      if (two && (first || p.indexOf(2) > -1)) d.addr2 = addrVal('a2');
+      if (!$('#fA1').hidden) d.addr1 = addrVal('a1');
+      if (!$('#fA2').hidden) d.addr2 = addrVal('a2');
       var pk = radio('pickup');
       d.pickup = pk === 'same' ? '' : pk;
-      if (first && !d.addr1) E.push(['a1', '기록지를 받으실 주소를 입력해 주세요.']);
+      if (first && !$('#fA1').hidden && !d.addr1) E.push(['a1', '기록지를 받으실 주소를 입력해 주세요.']);
+      if (first && !$('#fA2').hidden && !d.addr2) E.push(['a2', K('두 번째 부모님', '배우자') + ' 주소를 입력해 주세요.']);
       if (first && !d.pickup) E.push(['pickup', '회수 장소를 골라 주세요.']);
     }
+    d.apart = apartVal();
     d.usePhoto = d.photoEds > 0;   // 사진은 구매한 편 수 그대로, 사진 이야기는 녹음
     d.photoMethod = d.usePhoto ? (S.photoM || '녹음') : '';
     d.informed = $('#informed').checked;
