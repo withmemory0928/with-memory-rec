@@ -123,7 +123,7 @@ input[type=date].in{line-height:50px}
 .wmf-tone-r{margin:0 0 16px}
 .wmf-tone-r b{display:block;margin:0 0 8px;font-size:15px}
 .wmf-tone-r .wmf-sheet-m{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.wmf-tone-r .wmf-sheet-m button{min-height:48px;font-size:16px;padding:0 8px;min-width:0}
+.wmf-tone-r .wmf-sheet-m button{min-height:34px;font-size:14.5px;padding:0 8px;min-width:0}   /* 말투·부르는 말 크기 (2026-12-06 조절판) */
 .wmf-apart{margin:0 0 24px;padding:16px;border:1px solid var(--accent);border-radius:8px}
 .wmf-apart b{display:block;margin:0 0 8px;font-size:16px}
 .wmf-apart p{margin:0 0 12px;font-size:14px;color:var(--mute);line-height:1.6}
@@ -272,7 +272,7 @@ body{background:#FFFFFF}
 .st-msg::before{content:'';float:right;width:60px;height:20px}
 .st-x{position:absolute;top:12px;right:16px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}   /* 글씨만 (2026-12-06) */
 .st-msg[hidden]+.st-x{display:none}
-.st-btn{flex:1;height:56px;border-radius:999px;border:1px solid var(--accent);background:#FFFFFF;color:var(--accent);font-size:17px;font-weight:600}
+.st-btn{flex:1;height:45px;border-radius:999px;border:1px solid var(--accent);background:#FFFFFF;color:var(--accent);font-size:16px;font-weight:600}   /* 이전·다음 크기 (2026-12-06 조절판) */
 .st-btn.main{background:var(--accent);color:#FFFFFF}
 .st-btn.main:active{background:var(--accent-h)}
 .st-btn:disabled{opacity:.4}
@@ -524,12 +524,6 @@ body{background:#FFFFFF}
           <p class="fe"></p>
         </div>
 
-        <div class="fld" data-k="photo" id="fPhoto" hidden>
-          <span class="lb">사진 추가 <small>구매하신 대로 넣어요</small></span>
-          <div class="locked" id="photoShow"></div>
-          <p class="help" id="photoHelp"></p>
-          <p class="fe"></p>
-        </div>
 
         <div class="pg-note"><b>답을 옮겨 적는 방식</b><span>녹음으로 남기신 답은 "어, 음" 같은 군말과 말 더듬음만 덜고, 사투리와 말투, 입버릇은 그대로 살려 옮겨요. 뜻을 바꾸거나 없는 말을 더하지 않아요.</span><b>속지에 담기는 분량</b><span>속지 한 면에는 질문 하나와 답 하나를 담아요. 답이 한 면을 넘으면 그 질문만 속지 한 장의 앞면에서 뒷면으로 이어서 담고, 이런 답은 한 편에 두 개까지예요. 앞 장의 뒷면이 비지 않도록 뒤에 있는 질문의 답을 앞으로 당겨 담기 때문에 속지 순서가 질문 순서와 다를 수 있어요. 긴 답이 세 번째부터이거나 한 답이 두 면을 넘으면 뜻이 같은 범위에서 되풀이되는 말을 덜어 줄여요. 한쪽 면이 비어 있는 속지는 한 편에 많아야 한 면 생길 수 있어요.</span></div>
       </section>
@@ -1734,12 +1728,6 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     }
     show('#fPickup', hasHand);
     setDateMin(hasHand);
-    var pk = photoEds();
-    show('#fPhoto', pk > 0);
-    if (pk) {
-      $('#photoShow').textContent = pk + '편 · 사진 ' + (2 * pk) + '장' + (two ? ' (한 분마다)' : '');
-      $('#photoHelp').textContent = photoNote(qCount()).trim() + ' 사진은 시작일에 받으시는 녹음 링크 끝에서 올리고, ' + (pmAny('손글씨') && pmAny('녹음') ? '사진 이야기는 손글씨로 고르신 분은 기록지의 사진 이야기 칸에 적고, 녹음으로 고르신 분은 사진마다 1분 안으로 녹음해 주세요.' : pmAny('손글씨') ? '사진 이야기는 기록지의 사진 이야기 칸에 적어 주세요.' : '사진마다 이야기를 1분 안으로 녹음해 주세요.');
-    }
     setCount(qCount());
     $('#moreDesc').textContent = hasCall || hasHand || !first ? '고르신 방법에 맞춰 필요한 칸만 보여 드려요.' : '손글씨로 답하는 장이 없어서 더 적으실 칸이 거의 없어요.';
   }
