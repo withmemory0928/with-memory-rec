@@ -269,7 +269,7 @@ body{background:#FFFFFF}
 .st-row{display:flex;gap:8px}
 .st-msg{padding-top:20px}
 .st-msg::before{content:'';float:right;width:60px;height:20px}
-.st-x{position:absolute;top:18px;right:24px}   /* 질문 고르는 창의 '닫기'와 같은 버튼 */
+.st-x{position:absolute;top:12px;right:16px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}   /* 글씨만 (2026-12-06) */
 .st-msg[hidden]+.st-x{display:none}
 .st-btn{flex:1;height:56px;border-radius:999px;border:1px solid var(--accent);background:#FFFFFF;color:var(--accent);font-size:17px;font-weight:600}
 .st-btn.main{background:var(--accent);color:#FFFFFF}
@@ -2077,6 +2077,9 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     ST.prev.addEventListener('click', stepBack);
     ST.next.addEventListener('click', stepNext);
     foot.querySelector('.st-x').addEventListener('click', function () { ST.msg.hidden = true; });
+    // 안내는 4초 뒤 저절로 닫힘 (2026-12-06) — 보이거나 글이 바뀔 때마다 다시 셈
+    var msgT;
+    new MutationObserver(function () { clearTimeout(msgT); if (!ST.msg.hidden) msgT = setTimeout(function () { ST.msg.hidden = true; }, 4000); }).observe(ST.msg, { attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true });
     stepGo(0);
   }
   // 보내는 동안 아래 버튼에 표시 (숨긴 원래 제출 버튼 대신)
