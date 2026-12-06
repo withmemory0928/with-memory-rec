@@ -522,8 +522,9 @@ body{background:#FFFFFF}
             <label class="chip" id="pickupSame"><input type="radio" name="pickup" value="same"><span>지난번과 같게</span></label>
             <label class="chip"><input type="radio" name="pickup" value="현관 앞"><span>현관 앞</span></label>
             <label class="chip"><input type="radio" name="pickup" value="우편함"><span>우편함</span></label>
-            <label class="chip"><input type="radio" name="pickup" value="기타 (카카오톡 문의)"><span>기타 (카카오톡 문의)</span></label>
+            <label class="chip"><input type="radio" name="pickup" value="기타"><span>기타</span></label>
           </div>
+          <input class="in" id="pickupEtc" maxlength="60" placeholder="예: 경비실에 맡겨 둘게요" style="margin-top:8px" hidden>
           <p class="help">다 쓰신 기록지를 택배 기사님이 가지러 가는 곳이에요.</p>
           <p class="fe"></p>
         </div>
@@ -1785,7 +1786,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     show('#callSame', !first);
     if (S.lastFirst !== first) {   // 1편 ↔ 2편 이후로 바뀌면 기본값 다시 잡기
       setRadio('callTime', first ? '상관없음' : 'same');
-      setRadio('pickup', first ? '' : 'same');
+      setRadio('pickup', first ? '' : 'same'); show('#pickupEtc', false);
       S.lastFirst = first;
     }
     $('#informedText').textContent = S.kid ? (first ? INFORMED_KID[two ? 2 : 1] : two ? INFORMED_KID.later2 : INFORMED_KID.later) : first ? INFORMED[two ? 2 : 1] : INFORMED.later;
@@ -1941,7 +1942,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       if (!$('#fA1').hidden) d.addr1 = addrVal('a1');
       if (!$('#fA2').hidden) d.addr2 = addrVal('a2');
       var pk = radio('pickup');
-      d.pickup = pk === 'same' ? '' : pk;
+      d.pickup = pk === 'same' ? '' : pk === '기타' ? (val('pickupEtc') ? '기타: ' + val('pickupEtc') : '') : pk;
+      if (pk === '기타' && !val('pickupEtc')) E.push(['pickup', '기사님이 가지러 갈 곳을 적어 주세요.']);
       if (first && !$('#fA1').hidden && !d.addr1) E.push(['a1', '기록지를 받으실 주소를 입력해 주세요.']);
       if (first && !$('#fA2').hidden && !d.addr2) E.push(['a2', K('두 번째 부모님', '배우자') + ' 주소를 입력해 주세요.']);
       if (first && !d.pickup) E.push(['pickup', '회수 장소를 골라 주세요.']);
@@ -2054,6 +2056,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       if (e.target.name === 'people') { S.people = Number(e.target.value); applyMode(); }
       else if (e.target.name === 'ed') { saveDraft(); S.ed = Number(e.target.value); applyMode(); }
       else if (e.target.name === 'participants') { conditional(); pageUI(); }
+      else if (e.target.name === 'pickup') { show('#pickupEtc', e.target.value === '기타'); if (e.target.value === '기타') $('#pickupEtc').focus(); }   // 기타일 때만 적는 칸 (2026-12-07 사장님)
     });
     $$('[data-post]').forEach(function (b) { b.addEventListener('click', function () { postcode(b.getAttribute('data-post')); }); });
     $('#f').addEventListener('submit', submit);
