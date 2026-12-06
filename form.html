@@ -86,6 +86,8 @@ input[type=date].in{line-height:50px}
 .fe{display:none;color:var(--warn);font-size:13.5px;font-weight:700;margin:7px 0 0}
 .bad>.fe,.bad .fe{display:block}
 .fld.bad .in,.fld.bad .chip span,.fld.bad .chk{border-color:var(--warn)}
+.chk-pol .pol-w{flex:1;min-width:0}
+.chk-pol .policy{display:block;border:0;background:transparent;padding:6px 0 14px;margin:0;max-height:120px}   /* 체크 칸 옆에 글 (2026-12-07 사장님) */
 
 /* 신청 전 안내 */
 .before{border-color:#E3C9BC;background:#FFFCF9}
@@ -547,7 +549,7 @@ body{background:#FFFFFF}
 
         <div class="fld" data-k="privacy">
           <span class="lb">개인정보 수집 및 이용 동의<i>*</i></span>
-          <div class="policy" id="policy" tabindex="0">위드메모리는 기록물 제작과 진행 안내를 위해 아래와 같이 개인정보를 수집·이용합니다.
+          <label class="chk chk-pol"><input type="checkbox" id="privacy"><span class="pol-w"><b>개인정보 수집 및 이용에 동의합니다.</b><span class="policy" id="policy" tabindex="0">위드메모리는 기록물 제작과 진행 안내를 위해 아래와 같이 개인정보를 수집·이용합니다.
 
 1. 수집·이용 목적
 기록물(책) 제작, 시작일·진행 안내 연락(전화, 알림톡, 문자), 기록지 발송과 회수, 결과물 배송, 이어서 신청할 때 입력 정보 재사용, PDF·웹책 발송과 웹책 보관 기간 만료 안내
@@ -563,9 +565,8 @@ body{background:#FFFFFF}
 동의를 거부하실 수 있으며, 거부하시면 기록물 제작을 진행할 수 없습니다.
 
 입력하신 정보는 구글(미국 등)의 서버에 보관됩니다(개인정보처리방침 제7조). <span data-kid="답하시는 분의 동의는 정보를 입력하시기 전에 동의 페이지에서 먼저 받습니다(아이가 만 19세 미만이면 법정대리인 동의 포함). 배우자 성함과 연락처는 동의 때 적어 주신 내용이 채워지며, 배우자가 동의를 철회하시면 배우자 정보는 지체 없이 삭제합니다.">부모님 본인의 동의는 정보를 입력하시기 전에 동의 페이지에서 먼저 받습니다. 부모님 성함과 연락처는 동의 때 적어 주신 내용이 채워지며, 부모님이 동의를 철회하시면 부모님 정보는 지체 없이 삭제합니다.</span>
-자세한 내용은 개인정보처리방침에서 확인하실 수 있습니다.</div>
-          <p class="scrollhint">글을 위로 밀면 전체 내용을 보실 수 있어요.</p>
-          <label class="chk"><input type="checkbox" id="privacy"><span>개인정보 수집 및 이용에 동의합니다.</span></label>
+자세한 내용은 개인정보처리방침에서 확인하실 수 있습니다.</span></span></label>
+          <p class="scrollhint" style="margin-top:6px">글을 위로 밀면 전체 내용을 보실 수 있어요.</p>
           <p class="fe"></p>
         </div>
       </section>
