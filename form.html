@@ -1429,14 +1429,15 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       }
       h += '</div>';
     }
-    var pt = S.photoM === '손글씨' ? '사진 2장은 시작일에 받으시는 녹음 링크 끝에서 올리고, 사진 이야기는 기록지의 사진 이야기 칸에 적어요.'
-      : S.photoM === '녹음' ? '사진 2장을 녹음 링크 끝에서 올리고, 사진마다 이야기를 1분 안으로 녹음해요.'
-      : '사진 2장과 사진마다 이야기로 채워요. 사진 이야기를 남길 방법을 골라 주세요.';
-    for (var ps = 0; ps < photoEds(); ps++) {
-      if (!mode) { h += '<div class="wmf-sheet ph"><b>' + (S.n / 2 + ps + 1) + '번째 장 · 사진</b>사진 2장이 질문 2가지를 대신해요.</div>'; continue; }
-      h += '<div class="wmf-sheet ph' + (S.showNeed && !S.photoM ? ' need' : '') + '"><div class="wmf-sheet-hd"><b>' + (S.n / 2 + ps + 1) + '번째 장 · 사진</b><span class="wmf-sheet-m">';
+    var p2 = '사진 ' + 2 * photoEds() + '장', pt = S.photoM === '손글씨' ? p2 + '은 시작일에 받으시는 녹음 링크 끝에서 올리고, 사진 이야기는 기록지의 사진 이야기 칸에 적어요.'
+      : S.photoM === '녹음' ? p2 + '을 녹음 링크 끝에서 올리고, 사진마다 이야기를 1분 안으로 녹음해요.'
+      : p2 + '과 사진마다 이야기로 채워요. 사진 이야기를 남길 방법을 골라 주세요.';
+    if (!mode) for (var ps = 0; ps < photoEds(); ps++) h += '<div class="wmf-sheet ph"><b>' + (S.n / 2 + ps + 1) + '번째 장 · 사진</b>사진 2장이 질문 2가지를 대신해요.</div>';
+    else if (photoEds()) {   // 사진 장 방법은 한 분에 하나 → 사진 장이 여러 장이어도 카드 하나, 버튼 한 번 (2026-12-06)
+      var pa = S.n / 2 + 1, pb = S.n / 2 + photoEds();
+      h += '<div class="wmf-sheet ph' + (S.showNeed && !S.photoM ? ' need' : '') + '"><div class="wmf-sheet-hd"><b>' + (pa === pb ? pa : pa + '~' + pb) + '번째 장 · 사진</b><span class="wmf-sheet-m">';
       METHODS.forEach(function (m) { h += '<button type="button" data-pm="' + m + '"' + (S.photoM === m ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + m + '</button>'; });
-      h += '</span></div>' + pt + '</div>';
+      h += '</span></div>' + pt + (pa === pb ? '' : '<br><small>사진 장 ' + photoEds() + '장은 모두 같은 방법으로 답해요.</small>') + '</div>';
     }
     $('#wBoard').innerHTML = h;
     var hN = handNeed(), split = bothP() && hN.one !== hN.all;
