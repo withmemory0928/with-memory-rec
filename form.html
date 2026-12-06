@@ -115,6 +115,7 @@ input[type=date].in{line-height:50px}
 .q-dots{display:flex;justify-content:center;gap:6px;margin:0 0 16px}
 .q-dots i{width:24px;height:4px;border-radius:2px;background:var(--line)}
 .q-dots i.on{background:var(--accent)}
+.q-dots i:nth-child(4){margin-left:16px}
 .wmf-tone{margin:24px 0 0;padding:24px 0 0;border-top:1px solid var(--line)}
 #secQ[data-sub="0"] #gP1[hidden]+#gP2[hidden]+.wmf-tone{margin-top:0;padding-top:0;border-top:0}
 .wmf-tone-h{margin:0 0 8px;font-size:24px;line-height:1.4;font-weight:600}
@@ -1267,7 +1268,10 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function qUI() {
     var sub = S.sub || 0;
     $('#secQ').setAttribute('data-sub', sub);
-    $$('.q-dots i').forEach(function (d, k) { d.className = k <= sub ? 'on' : ''; });
+    // 한 분 3개, 두 분 6개(분마다 3개씩, 사이를 넓게) — 지금까지 지나온 화면만큼 칠함 (2026-12-06)
+    var pl = S.people ? parts() : [1], at = Math.max(0, pl.indexOf(S.cur)), dots = '';
+    for (var k = 0; k < pl.length * 3; k++) dots += '<i' + (k <= at * 3 + sub ? ' class="on"' : '') + '></i>';
+    $('.q-dots').innerHTML = dots;
     if (!S.people || !S.ed) return;
     var nm = S.pnames && S.pnames[S.cur], w = toneDone(S) ? WHO[S.tone][S.who] : '', who = w || ordName();
     $('#qTitle').textContent = sub === 0 ? ordName() + (nm ? ' · ' + nm + ' 님' : '')
