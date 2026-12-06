@@ -1082,13 +1082,14 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  // 시작일: 오늘부터 5일 뒤 ~ 2주 안 (약관 제8조 제1항). 손글씨가 있으면 금요일만 — 화요일 아침 인쇄 → 금요일 발송 (2026-12-06, 한국 시간 기준)
+  // 시작일: 오늘부터 5일 뒤이면서 결제일부터 11일 뒤 ~ 오늘부터 3주 안 (약관 제8조 제1항, 2026-12-07). 손글씨가 있으면 금요일만 — 화요일 아침 인쇄 → 금요일 발송 (2026-12-06, 한국 시간 기준)
   function isFri(s) { var a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]).getDay() === 5; }
   function friSync() { var v = $('#recordDate').value; $$('#friChips input').forEach(function (r) { r.checked = r.value === v; }); }
   function setDateMin(hasHand) {
     var t = new Date(Date.now() + 9 * 3600000), d0 = new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
-    var m = ymd(addDays(d0, 5)), inp = $('#recordDate');
-    S.maxDate = ymd(addDays(d0, 14)); S.hand = hasHand;
+    var m = ymd(addDays(d0, 5)), inp = $('#recordDate'), byPay = !!S.payMin && S.payMin > m;
+    if (byPay) m = S.payMin;   // 기록지 인쇄(시작일 3일 전)가 청약철회 7일이 끝난 뒤가 되게
+    S.maxDate = ymd(addDays(d0, 21)); S.hand = hasHand;
     if (hasHand) while (!isFri(m)) m = ymd(addDays(new Date(m.replace(/-/g, '/')), 1));
     S.minDate = m; S.minHand = hasHand; inp.min = m; inp.max = S.maxDate;
     show(inp, !hasHand); show('#friChips', hasHand);
@@ -1103,7 +1104,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     $('#recordDateShow').classList.toggle('off', hasHand);
     $('#dateHelp').textContent = hasHand
       ? '손글씨로 답하는 장이 있어 기록지 인쇄 일정에 맞춰 금요일 가운데 골라 주세요. 기록지는 시작일 3일 전 화요일에 인쇄해요.'
-      : '오늘부터 5일 뒤인 ' + kday(m) + '부터 2주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.';
+      : (byPay ? '결제일부터 11일 뒤인 ' : '오늘부터 5일 뒤인 ') + kday(m) + '부터 ' + kday(S.maxDate) + '까지(오늘부터 3주 안) 고를 수 있어요.';
   }
   document.addEventListener('change', function (e) { if (e.target && e.target.name === 'friDate') { $('#recordDate').value = e.target.value; $('#recordDate').dispatchEvent(new Event('change')); } });
   function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
@@ -1802,9 +1803,10 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       S.prevTone = r.tone || {};
       S.apartSrv = r.apart === true || r.apart === false ? r.apart : null;   // 이어서: 지난 편에 따로 사셨는지   // 지난 편 말투·부르는 말 → 다음 편 기본값
       S.eds = Number(r.eds) || (S.range[1] - S.range[0] + 1); S.handMin = Number(r.handMin) || (S.range[0] === 1 ? 30 : 10 * S.eds);
+      S.payMin = r.payMin || '';   // 결제일 + 11일 (약관 제8조 제1항)
       S.ed = S.range[0];   // 한 번에 배송: 이 주문의 첫 편 번호로 한 번 접수
     } else {
-      S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.ed = 0; S.eds = 0;
+      S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.ed = 0; S.eds = 0; S.payMin = '';
     }
     renderPeople(); renderEd(); applyMode();
   }
@@ -1861,8 +1863,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     d.recordDate = val('recordDate');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.recordDate)) E.push(['recordDate', '시작일을 골라 주세요.']);
     else if (S.minHand && !isFri(d.recordDate)) E.push(['recordDate', '손글씨로 답하는 장이 있어 시작일은 금요일 가운데 골라 주세요.']);
-    else if (d.recordDate < S.minDate) E.push(['recordDate', (S.minHand ? '손글씨 기록지 인쇄 일정 때문에 시작일은 ' : '시작일은 ') + kday(S.minDate) + '부터 고를 수 있어요.']);
-    else if (d.recordDate > S.maxDate) E.push(['recordDate', '시작일은 오늘부터 2주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.']);
+    else if (d.recordDate < S.minDate) E.push(['recordDate', (S.minHand ? '손글씨 기록지 인쇄 일정 때문에 시작일은 ' : S.payMin === S.minDate ? '결제일부터 11일이 지나야 해서 시작일은 ' : '시작일은 ') + kday(S.minDate) + '부터 고를 수 있어요.']);
+    else if (d.recordDate > S.maxDate) E.push(['recordDate', '시작일은 오늘부터 3주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.']);
 
     if (first) {
       // 아이에게: 첫 번째로 답하시는 분 = 신청하신 분 본인 (동의 페이지도 같은 성함·번호로 받음)
@@ -2001,7 +2003,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       (d.usePhoto ? '<div><b>사진</b><span>' + d.photoEds + '편에 넣음 (이야기 ' + esc(d.photoMethod.indexOf('/') < 0 ? d.photoMethod : Object.keys(d.photoMethods).map(function (pi) { return (pi === '1' ? K('첫 번째 부모님', '신청하신 분') : K('두 번째 부모님', '배우자')) + ' ' + d.photoMethods[pi]; }).join(', ')) + ')</span></div>' : '') +
       '<div><b>접수번호</b><span>' + esc(res.id || '-') + '</span></div>';
     var nx = ['접수 확인 안내를 카카오톡으로 보내 드려요. 밤늦게 접수하시면 다음 날 아침에 보내 드려요.'];
-    nx.push({ html: '시작일은 시작일 4일 전 23시 59분까지 <a href="change.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">시작일 변경 페이지</a>에서 직접 바꾸실 수 있어요(바꾼 날도 정보 입력일부터 2주 안).' });   // 바로 가는 링크 (2026-11-28)
+    nx.push({ html: '시작일은 시작일 4일 전 23시 59분까지 <a href="change.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">시작일 변경 페이지</a>에서 직접 바꾸실 수 있어요(바꾼 날도 정보 입력일부터 3주 안).' });   // 바로 가는 링크 (2026-11-28)
     $('#doneNext').innerHTML = nx.map(function (t) { return '<li>' + (t && t.html ? t.html : esc(t)) + '</li>'; }).join('');
     show('#f', false); show('#done', true);
     window.scrollTo(0, 0);
