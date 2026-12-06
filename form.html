@@ -50,6 +50,7 @@ button{cursor:pointer;color:inherit}
 .lb i{font-style:normal;color:var(--accent);margin-left:3px}
 .lb small{font-weight:400;color:var(--mute);font-size:13px;margin-left:4px}
 .help{font-size:13px;color:var(--mute);margin:7px 0 0}
+.due{font-size:14px;color:var(--ink,#2B2622);background:#FBF5EE;border-radius:8px;padding:12px 16px;margin:8px 0 0;line-height:1.7}.due[hidden]{display:none}.due b{color:var(--accent)}.due small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
 .in{display:block;width:100%;height:50px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:#fff;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;margin:0}
 input[type=date].in{line-height:50px}
 .dshow{font-size:14px;font-weight:700;color:var(--accent);margin:8px 2px 0}.dshow[hidden],.dshow.off{display:none}
@@ -466,6 +467,7 @@ body{background:#FFFFFF}
           <div class="chips" id="friChips" hidden></div>
           <p class="dshow" id="recordDateShow" hidden></p>
           <p class="help" id="dateHelp"></p>
+          <p class="due" id="dueShow" hidden></p>
           <p class="fe"></p>
         </div>
 
@@ -1128,6 +1130,23 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     upd();
   }
   setInterval(function () { if (S.hand) friSync(); }, 400);
+  // 답하는 기한 미리 보기: 시작일 + n개월의 전날 23:59 (그 달에 같은 날이 없으면 말일) — 알림.js ntDueKey_와 같은 규칙, 약관 제1조
+  function dueMonths() { return !S.range ? 0 : S.range[0] === 1 ? (S.eds >= 5 ? 3 : 2) : S.eds; }
+  function dueKey(k, n) {
+    var a = k.split('-').map(Number), last = new Date(a[0], a[1] - 1 + n + 1, 0).getDate();
+    return ymd(a[2] > last ? new Date(a[0], a[1] - 1 + n, last) : new Date(a[0], a[1] - 1 + n, a[2] - 1));
+  }
+  var dueLast = null;
+  function dueUpd() {
+    var v = $('#recordDate').value, n = dueMonths(), key = v + '|' + n, out = $('#dueShow');
+    if (key === dueLast) return; dueLast = key;
+    if (!n) { out.hidden = true; return; }
+    var early = '<small>답하시는 분이 기한보다 일찍 모두 제출하시고 기록지 회수까지 끝나면, 그만큼 책도 일찍 받으실 수 있어요.</small>';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { out.innerHTML = '답하는 기한은 시작일부터 <b>' + n + '개월</b>이에요. 시작일을 고르시면 마지막 날을 알려 드려요.' + early; }
+    else { var d = dueKey(v, n); out.innerHTML = '답하는 기한: 시작일부터 <b>' + n + '개월</b>, <b>' + d.slice(0, 4) + '년 ' + kday(d) + ' 23시 59분까지</b>' + early; }
+    out.hidden = false;
+  }
+  setInterval(dueUpd, 400);
   dateShow('recordDate', 'recordDateShow');
   function digits(v) { var d = String(v == null ? '' : v).replace(/\D/g, ''); if (d.indexOf('82') === 0 && d.length >= 11) d = '0' + d.slice(2); return d; }
   function okPhone(d) { return /^01\d{8,9}$/.test(d); }
