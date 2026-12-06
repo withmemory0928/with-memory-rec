@@ -43,8 +43,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .sub{display:none;margin-top:10px}
 .ord .det{display:none}
 .ord.on .det{display:block}
-.ord.fixed{background:#F3F0EC;border-color:var(--line);cursor:default}
-.ord.fixed input{opacity:.4;cursor:default}
 #orderCard[hidden]{display:none}
 .notice{display:none;font-size:13px;color:#4A3F38;background:var(--soft);border-radius:10px;padding:11px 13px;margin-top:10px}
 .note{font-size:12.5px;color:var(--sub);margin:10px 2px 0}
@@ -188,16 +186,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
   // 사유는 두 상품 공통 말로만 (2026-12-05 사장님: 자세히 묻지 않기). 서버 환불신청.js RF_REASONS와 같은 글자
 
   // 어느 신청을 환불하시나요? (2026-12-05 사장님) — 성함·번호로 주문을 찾아 박스로 보여 줌.
-  // 하나면 골라진 채 회색으로 고정, 둘 이상이면 고르게 함. 고른 주문만 진행을 멈춤
+  // 하나여도 직접 눌러 골라야 접수(2026-12-07 사장님). 고른 주문만 진행을 멈춤
   var ORDERS = [], lastKey = '';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function pick() { var r = document.querySelector('input[name="order"]:checked'); return r ? r.value : ''; }
   function drawOrders() {
     var one = ORDERS.length === 1;
     $('orderCard').hidden = !ORDERS.length;
-    $('orderHint').textContent = one ? '이 번호로 확인된 신청이에요.' : '이 번호로 신청이 ' + ORDERS.length + '개 있어요. 환불하실 신청을 골라 주세요.';
+    $('orderHint').textContent = one ? '이 번호로 확인된 신청이에요. 환불하실 신청을 눌러 골라 주세요.' : '이 번호로 신청이 ' + ORDERS.length + '개 있어요. 환불하실 신청을 골라 주세요.';
     $('orderList').innerHTML = ORDERS.map(function (o) {
-      return '<label class="opt ord' + (one ? ' fixed on' : '') + '"><input type="radio" name="order" value="' + esc(o.k) + '"' + (one ? ' checked disabled' : '') + '>' +
+      return '<label class="opt ord"><input type="radio" name="order" value="' + esc(o.k) + '">' +
         '<span>' + esc(o.name || '신청') + '<small>주문번호 끝 ' + esc(o.k) + '</small>' +
         '<small class="det">주문일 ' + esc(o.date || '-') + (o.kid ? ' · 아이에게 남기는 이야기' : ' · 부모님께 묻는 이야기') + '</small></span></label>';
     }).join('');
@@ -221,7 +219,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
       .then(function (r) {
         if (k !== key()) return;
         ORDERS = (r && r.orders) || []; lastKey = k; drawOrders();
-        say(ORDERS.length ? '' : '이 성함과 번호로 찾은 신청이 없어요. 결제하실 때 쓰신 성함과 번호인지 확인해 주세요. 그래도 접수하시면 확인한 뒤 연락드려요.');
+        say(ORDERS.length ? '' : '이 성함과 번호로 찾은 신청이 없어요. 결제하실 때 쓰신 성함과 번호로 다시 조회해 주세요. 성함이나 번호가 바뀌었으면 카카오톡 채널 "위드메모리"로 환불을 신청해 주세요.');
       })
       .catch(function () { say('조회하지 못했어요. 다시 눌러 주세요.'); })
       .then(function () { lb.disabled = false; lb.textContent = '주문 조회하기'; });
@@ -241,7 +239,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
     if (!d.name) return { msg: '성함을 입력해 주세요.', el: $('name') };
     if (!/^01\d{8,9}$/.test(d.phone.replace(/\D/g, ''))) return { msg: '휴대폰 번호를 확인해 주세요.', el: $('phone') };
     if (key() !== lastKey) return { msg: '성함과 번호를 넣고 주문 조회하기를 눌러 주세요.', el: $('lookBtn') };
-    if (ORDERS.length > 1 && !d.pick) return { msg: '환불하실 신청을 골라 주세요.', el: $('orderCard') };
+    if (!ORDERS.length) return { msg: '이 성함과 번호로 찾은 신청이 없어요. 결제하실 때 쓰신 성함과 번호로 다시 조회해 주세요. 성함이나 번호가 바뀌었으면 카카오톡 채널 "위드메모리"로 환불을 신청해 주세요.', el: $('lookBtn') };   // 주문을 못 찾으면 접수 안 받음 (2026-12-07 사장님)
+    if (!d.pick) return { msg: '환불하실 신청을 눌러 골라 주세요.', el: $('orderCard') };   // 하나여도 직접 고름 (2026-12-07 사장님)
     if (!d.scope) return { msg: '어떻게 환불받으실지 골라 주세요.', el: $('scopeCard') };
     if (d.scope === 'one' && !d.who) return { msg: '해지하실 분의 성함을 적어 주세요.', el: $('who') };
     return null;
