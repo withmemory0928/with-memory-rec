@@ -45,6 +45,12 @@ button.btn,a.btn{display:flex;align-items:center;justify-content:center;width:10
 .note{font-size:15px;color:var(--sub);margin-top:16px}
 .err{color:var(--brown);font-size:16px;font-weight:600;margin-top:16px}
 .ck{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--brown);margin-bottom:8px}
+/* 안내 화면: 동의 페이지 완료 카드와 같은 모양 */
+.fin,.fin body{background:var(--cream)}
+#end{margin-top:24px;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:40px 24px;text-align:center}
+#end .ck{width:56px;height:56px;border-radius:50%;background:var(--brown);color:var(--white);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+#end h1{font-size:22px;margin:0}
+#end .d{margin-top:8px}
 .foot{margin-top:48px;font-size:14px;color:var(--sub)}
 </style>
 <link rel="stylesheet" href="ux.css">
@@ -71,7 +77,7 @@ button.btn,a.btn{display:flex;align-items:center;justify-content:center;width:10
 
   <!-- 안내 화면 (신청함·날짜 정해짐·받음·열 수 없음) -->
   <div id="end" class="hide">
-    <span class="ck hide" id="endCk"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="ck hide" id="endCk"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <h1 id="endH"></h1>
     <p class="d" id="endD"></p>
   </div>
@@ -87,7 +93,7 @@ button.btn,a.btn{display:flex;align-items:center;justify-content:center;width:10
   var $ = function (id) { return document.getElementById(id); };
   var key = (new URLSearchParams(location.search).get('k') || '').replace(/[^0-9a-f]/g, '').slice(0, 24);
 
-  function show(id) { ['loading', 'ask', 'end'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); window.scrollTo(0, 0); }
+  function show(id) { document.documentElement.classList.toggle('fin', id === 'end'); ['loading', 'ask', 'end'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); window.scrollTo(0, 0); }
   function end(title, body, ok) { $('endH').textContent = title; $('endD').textContent = body || ''; $('endCk').classList.toggle('hide', !ok); show('end'); }
   function fetchJson(url, opt) {
     return Promise.race([

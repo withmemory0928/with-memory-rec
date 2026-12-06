@@ -111,10 +111,12 @@ body.solo .brand{display:none}
 .s-sum div{display:flex;justify-content:space-between;gap:16px;min-height:52px;align-items:center;border-bottom:1px solid var(--line);font-size:16px}
 .s-sum b{font-weight:600;text-align:right}
 .s-sum .warn,.s-sum .warn b{color:var(--brown);font-weight:600}
-.s-end{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:96px 32px;min-height:80vh}
-.s-ck{width:88px;height:88px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--brown)}
-.s-end h1{margin:32px 0 0}
-.s-card{margin-top:40px;width:100%;border:1px solid var(--line);border-radius:8px;padding:16px;text-align:left;font-size:15px;line-height:1.7}
+.fin,.fin body{background:var(--cream)}
+.s-end{margin:48px 24px;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:40px 24px;text-align:center}
+.s-ck{width:56px;height:56px;border-radius:50%;background:var(--brown);color:var(--white);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.s-end h1{font-size:22px;margin:0}
+.s-end .s-d{margin-top:8px}
+.s-card{margin-top:24px;width:100%;background:var(--cream);border-radius:8px;padding:16px;text-align:left;font-size:15px;line-height:1.7}
 .s-card b{font-weight:600}
 body.embed{background:transparent}
 body.embed .wrap{padding:0 0 8px}
@@ -192,9 +194,9 @@ body.embed #app > .card:first-child .tips{margin-top:0}
   function simple(title, body, done) {
     app.textContent = '';
     if (EMBED) { var c = el('div', 'card'); c.appendChild(el('h1', '', title)); if (body) c.appendChild(el('p', '', body)); app.appendChild(c); return; }
-    document.body.classList.add('solo');
+    document.body.classList.add('solo'); document.documentElement.classList.add('fin');
     var w = el('div', 's-end');
-    if (done) { var k = el('span', 's-ck'); k.innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'; w.appendChild(k); }
+    if (done) { var k = el('span', 's-ck'); k.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>'; w.appendChild(k); }
     w.appendChild(el('h1', '', title));
     if (body) w.appendChild(el('p', 's-d', body));
     if (done) { var cd = el('div', 's-card'); cd.appendChild(el('b', '', '이렇게 이어져요')); cd.appendChild(el('br')); cd.appendChild(document.createTextNode('올려 주신 사진은 속지로 정리해 ' + (info && info.name ? info.name + '님께' : '신청하신 분께') + ' 보내 드려요.')); w.appendChild(cd); }
