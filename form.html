@@ -1143,7 +1143,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     if (!n) { out.hidden = true; return; }
     var early = '<small>답하시는 분이 기한보다 일찍 모두 제출하시고 기록지 회수까지 끝나면, 그만큼 책도 일찍 받으실 수 있어요.</small>';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { out.innerHTML = '답하는 기한은 시작일부터 <b>' + n + '개월</b>이에요. 시작일을 고르시면 마지막 날을 알려 드려요.' + early; }
-    else { var d = dueKey(v, n); out.innerHTML = '답하는 기한: 시작일부터 <b>' + n + '개월</b>, <b>' + d.slice(0, 4) + '년 ' + kday(d) + ' 23시 59분까지</b>' + early; }
+    else { var d = dueKey(v, n); out.innerHTML = '답하는 기한:<br>시작일부터 <b>' + n + '개월</b>, <b style="white-space:nowrap">' + d.slice(0, 4) + '년 ' + kday(d) + ' 23시 59분까지</b>' + early; }
     out.hidden = false;
   }
   setInterval(dueUpd, 400);
