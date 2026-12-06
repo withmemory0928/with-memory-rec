@@ -96,6 +96,8 @@ input[type=text]:focus,input[type=tel]:focus{outline:none;border-color:var(--acc
 .chk2 input{width:20px;height:20px;margin:2px 0 0;flex:0 0 20px;accent-color:var(--accent)}
 .relay{margin-top:24px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .relay.miss{border-color:var(--warn)}
+.terms summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15px;padding:8px 0;min-height:32px}
+.terms p{font-size:13.5px;line-height:1.7;color:#4A3F38;margin:6px 0}
 body.view #stepA,body.view .who,body.view .chk,body.view #allBtn,body.view .allnote,body.view .rule,body.view .sec span,body.view .post,body.view .steps,body.view .time{display:none}
 .allbtn{display:block;width:100%;margin:0 0 6px;padding:14px 10px;font-size:17px;font-weight:700;font-family:inherit;border-radius:999px;border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);cursor:pointer} .allbtn.on{background:var(--accent);color:#fff} .allnote{font-size:12px;color:var(--sub);margin:0 2px 10px} 
 </style>
@@ -131,6 +133,20 @@ body.view #stepA,body.view .who,body.view .chk,body.view #allBtn,body.view .alln
   <label class="fl" for="aPhone">신청하신 분 휴대폰 번호</label>
   <input type="tel" id="aPhone" class="tel" inputmode="numeric" maxlength="13" placeholder="예: 010-1234-5678">
   <p class="note" id="aNote">주문하실 때 적은 성함·휴대폰 번호와 같게 적어 주십시오. 주문하신 분과 동의하시는 부모님이 맞는지 이 번호로 확인합니다.</p>
+  <div class="relay" id="termsBox" hidden>
+    <p style="margin:0 0 8px;font-size:15px;line-height:1.6">텀블벅 등 다른 곳에서 결제하신 분은 시작하기 전에 위드메모리 이용약관과 환불 기준을 확인해 주십시오.</p>
+    <details class="terms"><summary>기한과 환불 기준 펼쳐 보기</summary>
+      <p><b>결제일</b>: 텀블벅 등 펀딩으로 후원하신 경우 위드메모리의 첫 안내 알림톡을 받은 날을 결제일로 봅니다.</p>
+      <p><b>기한</b>: 답하시는 분의 동의와 정보 입력은 각각 링크를 받은 날부터 2주 안에 마쳐 주십시오. 지나면 진행하지 않고 결제 금액에서 3,000원을 빼고 환불합니다. 질문은 시작일에 한 번에 도착하고, 60가지는 2개월, 100가지는 3개월 안에 답합니다.</p>
+      <p><b>환불</b>: 결제일부터 7일 안에는 전액 환불합니다. 그 뒤 시작일 4일 전 23시 59분까지 해지하면 3,000원을 빼고 환불합니다. 시작일 3일 전부터는 시작으로 보며, 해지해도 인쇄한 기록지는 보내 드립니다. 시작 뒤에는 답하지 않은 녹음 질문 수 × 답 하나당 금액을 환불하고, 기한이 끝나면 남은 질문은 신청하지 않으셔도 환불합니다.</p>
+      <p><b>공제</b>: 결제일부터 7일이 지난 뒤 환불하면 3,000원을 한 번 뺍니다. 답이 있으면 받은 답을 책과 함께 보내 드리므로 책 비용은 환불되지 않습니다.</p>
+      <p><b>사진 추가</b>: 사진 2장이 그 편의 질문 2가지를 대신합니다. 기한 전에는 전액 환불하고, 기한까지 올리지 않은 사진은 1장마다 750원을 환불합니다.</p>
+      <p><b>손글씨 기록지</b>: 답하시는 분만을 위해 인쇄해 만들므로, 보낸 뒤에는 손글씨 질문을 환불하지 않으며 돌아오지 않은 장도 보낸 것으로 봅니다.</p>
+      <p><b>펀딩 수수료</b>: 펀딩 정산 뒤 신청하신 분의 사정으로 환불하면 환불 금액에서 플랫폼 수수료 비율만큼 뺍니다.</p>
+      <p>이용약관 전문은 카카오톡 채널 '위드메모리'로 요청하시면 보내 드립니다. 동의하지 않으시면 진행할 수 없고, 결제 금액은 모두 환불해 드립니다.</p>
+    </details>
+    <label class="chk2" style="margin-bottom:0"><input type="checkbox" id="terms"> <span><b>(필수)</b> 위드메모리 이용약관과 위 기한·환불 기준을 확인했고 동의합니다.</span></label>
+  </div>
   <button id="aNext" type="button" class="mainbtn">다음</button>
   </div>
 
@@ -310,6 +326,10 @@ body.view #stepA,body.view .who,body.view .chk,body.view #allBtn,body.view .alln
   function shown() { return ALL.filter(function (id) { return id !== 'c6' || needC6() || VIEW; }); }
 
   $('orderNo').value = (q.get('o') || '').slice(0, 40);
+  // 아임웹(자사몰) 주문번호는 숫자만. 그 밖(텀블벅 TUM, 오픈마켓)은 결제 전 확인을 못 받았으니 여기서 약관·환불 기준 동의 (약관 제3조 제2항, 2026-12-07)
+  var EXT = !!$('orderNo').value && !/^\d+$/.test($('orderNo').value);
+  $('termsBox').hidden = !EXT;
+  $('terms').addEventListener('change', function () { $('termsBox').classList.remove('miss'); });
   var VIEW = q.get('view') === '1';
 
   // 아이에게 상품 문구 (본문 카드의 '부모님'은 '답하시는 분'으로)
@@ -460,6 +480,7 @@ body.view #stepA,body.view .who,body.view .chk,body.view #allBtn,body.view .alln
     if (!$('orderNo').value) return showErr('주소가 잘려 주문을 확인할 수 없습니다. 알림톡으로 받으신 동의 링크를 다시 눌러 주십시오.');
     if (!aName) return showErr('신청하신 분 성함을 입력해 주십시오.', $('aName'));
     if (!okPh(aPhone)) return showErr('신청하신 분 휴대폰 번호를 정확히 입력해 주십시오.', $('aPhone'));
+    if (EXT && !$('terms').checked) { $('termsBox').classList.add('miss'); return showErr('이용약관과 기한·환불 기준에 동의하셔야 진행할 수 있습니다.', $('termsBox')); }
     var b = $('aNext'); b.disabled = true; b.textContent = '주문을 확인하는 중입니다…';
     var done = function () { b.disabled = false; b.textContent = '다음'; };
     fetch(ORDER_API + '?action=order&o=' + encodeURIComponent($('orderNo').value) + '&ph=' + aPhone)
@@ -514,7 +535,8 @@ body.view #stepA,body.view .who,body.view .chk,body.view #allBtn,body.view .alln
     var p1 = P.saved[0];
     var d = {
       orderNo: $('orderNo').value, aName: $('aName').value.trim(), aPhone: $('aPhone').value.trim(),
-      name: p1.name, phone: p1.phone, c1: p1.c1, c2: p1.c2, c3: p1.c3, c4: p1.c4, c5: p1.c5, relay: needRelay
+      name: p1.name, phone: p1.phone, c1: p1.c1, c2: p1.c2, c3: p1.c3, c4: p1.c4, c5: p1.c5, relay: needRelay,
+      terms: EXT ? $('terms').checked : undefined
     };
     if (KID) { d.mode = 'p'; d.minor = p1.minor; d.c6 = !!p1.c6; }
     if (P.people === 2) d.p2 = P.saved[1];
