@@ -162,7 +162,7 @@ input[type=date].in{line-height:50px}
 .wmf-list li.on{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default}
 .wmf-list li.on b{color:#fff}
 .wmf-list li.empty{cursor:default;border-style:dashed;color:var(--mute)}
-html{touch-action:manipulation}   /* 두 번 눌러도 확대되지 않게 (2026-12-06) */
+html{touch-action:manipulation;background:#FFFFFF;overscroll-behavior:none}   /* 끝까지 당겨도 검정 안 보이게,  두 번 눌러도 확대되지 않게 (2026-12-06) */
 html.wmf-lock,html.wmf-lock body{overflow:hidden}   /* 창이 열려 있으면 뒤 화면은 움직이지 않게 */
 .wmf-page{display:inline-block}
 .wmf-page.bump{animation:bump .45s ease-out}
