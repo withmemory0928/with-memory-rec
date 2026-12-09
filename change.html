@@ -64,7 +64,7 @@ input:focus{outline:none;border-color:var(--accent)}
     <h2>바꾸시기 전에 확인해 주세요</h2>
     <ul class="rules">
       <li><b>시작일 4일 전 23시 59분까지</b> 바꾸실 수 있습니다. 예를 들어 시작일이 15일이면 11일 밤 11시 59분까지입니다.</li>
-      <li>새 시작일은 오늘부터 5일 뒤 이후, 정보 입력을 마친 날부터 3주 안의 날로 골라 주세요. 결제일부터 11일 뒤보다 빠른 날은 고를 수 없어요.</li>
+      <li>새 시작일은 오늘부터 5일 뒤 이후, 정보 입력을 마친 날부터 3주 안의 날로 골라 주세요. 결제일부터 11일 뒤보다 빠른 날은 고를 수 없어요. 이어서 상품은 앞 상품의 답하는 기한 다음 날부터 3주 안에서 골라 주세요.</li>
       <li>손글씨(기록지)로 답하시는 편은 기록지 인쇄 일정 때문에 금요일 가운데 골라 주세요.</li>
       <li>두 분이 함께 하시는 편은 두 분의 시작일이 함께 바뀝니다.</li>
       <li>질문이나 답하는 방법을 바꾸시려면 카카오톡 채널로 알려 주세요.</li>
@@ -148,7 +148,7 @@ input:focus{outline:none;border-color:var(--accent)}
   dateShow('oldDate', 'oldDateShow'); dateShow('newDate', 'newDateShow');
   var today = todayKst(), minNew = addDays(today, 5);
   $('newDate').min = minNew;
-  $('newDate').max = addDays(today, 14);   // 실제 상한은 정보 입력일 + 14일 (서버가 봄)
+  // 상한은 서버가 봄: 정보 입력일 + 21일, 이어서는 앞 상품 기한 다음 날 + 21일 (예전 오늘 + 14일 제한은 3주·이어서와 안 맞아 뺌, 2026-12-10)
   $('minHint').textContent = kday(minNew) + ' 이후';
 
   // 날짜를 고르자마자 범위를 벗어났으면 바로 알려 주고 칸을 비움 (아이폰 달력은 min 밖 날짜도 골라짐)

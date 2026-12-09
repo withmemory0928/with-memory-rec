@@ -1092,8 +1092,12 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function setDateMin(hasHand) {
     var t = new Date(Date.now() + 9 * 3600000), d0 = new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
     var m = ymd(addDays(d0, 5)), inp = $('#recordDate'), byPay = !!S.payMin && S.payMin > m;
-    if (byPay) m = S.payMin;   // 기록지 인쇄(시작일 3일 전)가 청약철회 7일이 끝난 뒤가 되게
-    S.maxDate = ymd(addDays(d0, 21)); S.hand = hasHand;
+    S.maxDate = ymd(addDays(d0, 21));
+    // 이어서 상품: 앞 상품이 아직 진행 중이면 앞 상품 기한 다음 날(결제일 + 11일이 더 늦으면 그날)부터 3주 안 (약관 제8조 제1항, 정보입력.js wfStartRange_와 같은 규칙)
+    var byPrev = !!S.prevStart && S.prevStart > m;
+    if (byPrev) { m = byPay && S.payMin > S.prevStart ? S.payMin : S.prevStart; S.maxDate = ymd(addDays(new Date(m.replace(/-/g, '/')), 21)); byPay = false; }
+    else if (byPay) m = S.payMin;   // 기록지 인쇄(시작일 3일 전)가 청약철회 7일이 끝난 뒤가 되게
+    S.byPrev = byPrev; S.hand = hasHand;
     if (hasHand) while (!isFri(m)) m = ymd(addDays(new Date(m.replace(/-/g, '/')), 1));
     S.minDate = m; S.minHand = hasHand; inp.min = m; inp.max = S.maxDate;
     show(inp, !hasHand); show('#friChips', hasHand);
@@ -1108,6 +1112,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     $('#recordDateShow').classList.toggle('off', hasHand);
     $('#dateHelp').textContent = hasHand
       ? '손글씨로 답하는 장이 있어 기록지 인쇄 일정에 맞춰 금요일 가운데 골라 주세요. 기록지는 시작일 3일 전 화요일에 인쇄해요.'
+      : byPrev ? '이어서 상품은 앞 상품의 답하는 기한 다음 날 이후인 ' + kday(m) + '부터 ' + kday(S.maxDate) + '까지(그날부터 3주 안) 고를 수 있어요.'
       : (byPay ? '결제일부터 11일 뒤인 ' : '오늘부터 5일 뒤인 ') + kday(m) + '부터 ' + kday(S.maxDate) + '까지(오늘부터 3주 안) 고를 수 있어요.';
   }
   document.addEventListener('change', function (e) { if (e.target && e.target.name === 'friDate') { $('#recordDate').value = e.target.value; $('#recordDate').dispatchEvent(new Event('change')); } });
@@ -1374,14 +1379,16 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   // 첫 상품 1편인데 부모님 동의가 아직이면 입력 대신 안내만 (이용약관 제6조 제1항)
   function consentGate(r) {
     // 동의·정보 입력 기한(2주)이 지난 주문은 입력을 받지 않음 (약관 제6조 제4항)
-    var cl = $('#stepClosed'), closed = !!(r && r.found && r.closed);
+    var cl = $('#stepClosed'), closed = !!(r && r.found && (r.closed || r.prevWait));
     if (closed && !cl) {
       cl = document.createElement('section'); cl.id = 'stepClosed'; cl.className = 'card';
       $('#f').parentNode.insertBefore(cl, $('#f'));
     }
     if (cl) {
-      if (closed) cl.innerHTML = '<h2 style="margin:0 0 12px;font-size:20px">' + esc(r.closed) + '이 지났어요</h2>' +
-        '<p style="margin:0;line-height:1.7">기한이 지나 정보를 받을 수 없어요. 약관 제6조 제4항에 따라 결제 금액 전액을 환불해 드려요. 문의: 카카오톡 채널 ‘위드메모리’</p>';
+      // 문구는 서버(정보입력.js wfClosedMsg_·WF_PREV_WAIT)가 보낸 것을 그대로 — 한 곳에서만 고치게 (2026-12-10)
+      if (closed) cl.innerHTML = r.closed
+        ? '<h2 style="margin:0 0 12px;font-size:20px">' + esc(r.closed) + '이 지났어요</h2><p style="margin:0;line-height:1.7">' + esc(r.closedMsg || '기한이 지나 정보를 받을 수 없어요. 카카오톡 채널 ‘위드메모리’로 문의해 주세요.') + '</p>'
+        : '<h2 style="margin:0 0 12px;font-size:20px">앞 상품의 정보 입력이 먼저예요</h2><p style="margin:0;line-height:1.7">' + esc(r.prevWaitMsg || '') + '</p>';
       show(cl, closed);
     }
     if (closed) { show('#f', false); return; }
@@ -1825,9 +1832,10 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       S.apartSrv = r.apart === true || r.apart === false ? r.apart : null;   // 이어서: 지난 편에 따로 사셨는지   // 지난 편 말투·부르는 말 → 다음 편 기본값
       S.eds = Number(r.eds) || (S.range[1] - S.range[0] + 1); S.handMin = Number(r.handMin) || (S.range[0] === 1 ? 30 : 10 * S.eds);
       S.payMin = r.payMin || '';   // 결제일 + 11일 (약관 제8조 제1항)
+      S.prevStart = r.prevStart || '';   // 이어서: 앞 상품 답하는 기한 다음 날 (약관 제8조 제1항, 2026-12-10)
       S.ed = S.range[0];   // 한 번에 배송: 이 주문의 첫 편 번호로 한 번 접수
     } else {
-      S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.ed = 0; S.eds = 0; S.payMin = '';
+      S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.ed = 0; S.eds = 0; S.payMin = ''; S.prevStart = '';
     }
     renderPeople(); renderEd(); applyMode();
   }
@@ -1884,8 +1892,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     d.recordDate = val('recordDate');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.recordDate)) E.push(['recordDate', '시작일을 골라 주세요.']);
     else if (S.minHand && !isFri(d.recordDate)) E.push(['recordDate', '손글씨로 답하는 장이 있어 시작일은 금요일 가운데 골라 주세요.']);
-    else if (d.recordDate < S.minDate) E.push(['recordDate', (S.minHand ? '손글씨 기록지 인쇄 일정 때문에 시작일은 ' : S.payMin === S.minDate ? '결제일부터 11일이 지나야 해서 시작일은 ' : '시작일은 ') + kday(S.minDate) + '부터 고를 수 있어요.']);
-    else if (d.recordDate > S.maxDate) E.push(['recordDate', '시작일은 오늘부터 3주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.']);
+    else if (d.recordDate < S.minDate) E.push(['recordDate', (S.byPrev ? '이어서 상품의 시작일은 앞 상품의 답하는 기한 다음 날 이후라서 ' : S.minHand ? '손글씨 기록지 인쇄 일정 때문에 시작일은 ' : S.payMin === S.minDate ? '결제일부터 11일이 지나야 해서 시작일은 ' : '시작일은 ') + kday(S.minDate) + '부터 고를 수 있어요.']);
+    else if (d.recordDate > S.maxDate) E.push(['recordDate', S.byPrev ? '이어서 상품의 시작일은 ' + kday(S.minDate) + '부터 3주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.' : '시작일은 오늘부터 3주 안(' + kday(S.maxDate) + '까지)으로 골라 주세요.']);
 
     if (first) {
       // 아이에게: 첫 번째로 답하시는 분 = 신청하신 분 본인 (동의 페이지도 같은 성함·번호로 받음)

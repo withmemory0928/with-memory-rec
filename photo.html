@@ -191,6 +191,7 @@ body.embed #app > .card:first-child .tips{margin-top:0}
     return '';
   }
 
+  function startDay(s) { var a = String(s || '').split('-'); return a.length === 3 ? (+a[1]) + '월 ' + (+a[2]) + '일' : '시작일'; }
   function simple(title, body, done) {
     app.textContent = '';
     if (EMBED) { var c = el('div', 'card'); c.appendChild(el('h1', '', title)); if (body) c.appendChild(el('p', '', body)); app.appendChild(c); return; }
@@ -210,6 +211,7 @@ body.embed #app > .card:first-child .tips{margin-top:0}
       if (!r.ok && r.code === 'server') return simple('잠시 문제가 생겼습니다', '잠시 문제가 생겼습니다. 1~2분 뒤 새로고침해 주세요. 계속 안 되면 카카오톡 채널로 알려 주세요.');
       if (!r.ok) return simple('열 수 없는 주소입니다', '받으신 링크가 맞는지 확인해 주세요. 계속 열리지 않으면 신청하신 분께 문의해 주세요.');
       info = r; info.saved = info.saved || {}; MAX_SECS = r.storySecs || 60;
+      if (r.state === 'notyet') { info = r; window.wmPhoto = { done: true }; return simple('아직 시작일 전이에요', startDay(r.date) + '부터 사진을 올리실 수 있어요.'); }   // 시작일 전 (약관 제9조 제10항)
       if (EMBED && r.state !== 'open') { info = r; window.wmPhoto = { done: true }; return simple(r.state === 'submitted' ? '사진은 제출되었습니다' : r.state === 'paused' ? '진행을 잠시 멈췄습니다' : '사진을 올리는 기간이 끝났습니다', ''); }
       if (r.state === 'paused') return simple('진행을 잠시 멈췄습니다', '환불 신청을 받아 처리를 마칠 때까지 진행을 멈췄습니다. 다시 진행하게 되면 멈춘 기간만큼 답하는 기한이 늦춰집니다. 문의는 카카오톡 채널 위드메모리로 해 주세요.');   // 환불 신청으로 멈춤 (약관 제17조 제4항)
       if (r.state === 'submitted') return simple('제출이 완료되었습니다', '사진이 전달되었습니다. 감사합니다.', true);
