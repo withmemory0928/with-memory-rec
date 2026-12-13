@@ -1287,7 +1287,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   }
   function pageUI() {
     if (!S.people || !S.ed) return;
-    var pl = parts(), first = S.ed === 1, pp = S.people === 2;
+    var pl = parts(), first = isNew(), pp = S.people === 2;
     if (pl.indexOf(S.cur) < 0) { syncCur(); S.cur = pl[0]; loadSet(S.cur); toneUI(); board(); }
     show('#gP1', first && S.cur === 1 && !S.kid);   // 아이에게: 첫 번째 분은 신청하신 분 본인 → 신청자 성함·연락처를 그대로 씀
     show('#gP2', first && pp && S.cur === 2);
@@ -1343,7 +1343,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   }
   // 2편부터: 신청자 연락처가 맞으면 지난 편 부모님 성함을 받아 와 페이지에 표시
   function fetchNames() {
-    if (S.ed <= 1 || !S.o) return null;
+    if (isNew() || !S.o) return null;
     var ph = digits(val('applicantPhone'));
     if (!okPhone(ph)) return null;
     if (S.namesFor === S.o + '|' + ph) return S.namesP;
@@ -1355,7 +1355,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   }
   // 1편: 신청자 연락처가 주문과 맞으면 동의 페이지에 적은 신청자 성함·부모님 성함·번호를 빈 칸에 채움 (다시 적지 않게)
   function fetchConsent() {
-    if (S.ed !== 1 || !S.o) return null;
+    if (!isNew() || !S.o) return null;
     var ph = digits(val('applicantPhone'));
     if (!okPhone(ph)) return null;
     if (S.cpFor === S.o + '|' + ph) return S.cpP;
@@ -1419,6 +1419,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   function unused(list) { list = shuffle(list.slice()); for (var i = 0; i < list.length; i++) { var q = txt(list[i]); if (S.Q.indexOf(q) < 0) return q; } return ''; }
 
   // 손글씨 기준 (약관 제4조 제3항, 2026-12-06): 같은 주소면 두 분 합산, 따로 사시면 분마다. 정보입력.js wfHandAllOk_와 같음
+  // 신청자·부모님 정보를 새로 받는지: 1편, 또는 동의를 다시 받는 이어서(지난 정보가 지워짐 — 처음 산 것처럼). 손글씨 장 수 기준은 편번호(S.ed)로
+  function isNew() { return S.ed === 1 || S.fresh; }
   function bothP() { return S.people === 2 && parts().length === 2; }
   function handNeed() { var one = S.handMin / 2; return { one: one, all: bothP() && S.ed !== 1 ? one * 2 : one }; }
   function handOf(pi) { return setOf(pi).M.filter(function (m) { return m === '손글씨'; }).length + (setOf(pi).pm === '손글씨' ? photoEds() : 0); }
@@ -1747,7 +1749,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
 
   function parts() {
     if (S.people !== 2) return [1];
-    if (S.ed === 1) return [1, 2];
+    if (isNew()) return [1, 2];
     var p = radio('participants');
     return p === '첫 번째 분만' ? [1] : p === '두 번째 분만' ? [2] : [1, 2];
   }
@@ -1755,7 +1757,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   /* 고른 방법에 따라 필요한 칸만 보이기 */
   function conditional() {
     if (!S.ed || !S.people) return;
-    var first = S.ed === 1, two = S.people === 2, AM = allM(), hasCall = AM.indexOf('전화') > -1, hasHand = AM.indexOf('손글씨') > -1 || pmAny('손글씨'), p = parts();
+    var first = isNew(), two = S.people === 2, AM = allM(), hasCall = AM.indexOf('전화') > -1, hasHand = AM.indexOf('손글씨') > -1 || pmAny('손글씨'), p = parts();
     show('#fCallTime', hasCall);
     show('#fPhone1New', !first && p.indexOf(1) > -1);
     show('#fPhone2New', !first && two && p.indexOf(2) > -1);
@@ -1778,7 +1780,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
     hero();
     show('#main', ready);
     if (!ready) return;
-    var first = S.ed === 1, two = S.people === 2;
+    var first = isNew(), two = S.people === 2;
     before();
     $('#basicDesc').textContent = S.kid ? (first ? '신청하신 분 정보를 입력해 주세요.' + (two ? ' 배우자 성함과 연락처는 3번에서 적어 주세요.' : '') : '지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.')
       : first ? '신청하신 분 정보를 입력해 주세요. 부모님 성함과 연락처는 3번에서 부모님마다 적어 주세요.' : '부모님 정보는 지난번 입력하신 내용을 그대로 씁니다. 바뀐 내용만 4번에 적어 주세요.';
@@ -1833,9 +1835,10 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       S.eds = Number(r.eds) || (S.range[1] - S.range[0] + 1); S.handMin = Number(r.handMin) || (S.range[0] === 1 ? 30 : 10 * S.eds);
       S.payMin = r.payMin || '';   // 결제일 + 11일 (약관 제8조 제1항)
       S.prevStart = r.prevStart || '';   // 이어서: 앞 상품 답하는 기한 다음 날 (약관 제8조 제1항, 2026-12-10)
+      S.fresh = !!r.fresh;
       S.ed = S.range[0];   // 한 번에 배송: 이 주문의 첫 편 번호로 한 번 접수
     } else {
-      S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.ed = 0; S.eds = 0; S.payMin = ''; S.prevStart = '';
+      S.locked = false; S.range = null; S.done = []; S.photoLeft = 0; S.prevTone = {}; S.ed = 0; S.eds = 0; S.payMin = ''; S.prevStart = ''; S.fresh = false;
     }
     renderPeople(); renderEd(); applyMode();
   }
@@ -1876,7 +1879,7 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
   }
 
   function collect() {
-    var E = [], first = S.ed === 1, two = S.people === 2;
+    var E = [], first = isNew(), two = S.people === 2;
     var d = { action: 'form', nonce: S.nonce, orderNo: S.o, people: S.people, edition: S.ed };
     if (!S.o) E.push(['o', '주문번호를 입력해 주세요.']);
     if (!S.people) E.push(['people', K('부모님 인원', '인원') + '을 골라 주세요.']);
