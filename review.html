@@ -127,8 +127,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
     <input type="file" id="file" accept="image/*" multiple hidden>
     <p class="note">사진이나 글에 부모님 성함·얼굴·글씨, 답하신 이야기 내용, 연락처가 보이면 그 부분을 가린 뒤 게시합니다(이용약관 제19조 제3항).</p>
 
-    <label class="chk"><input type="checkbox" id="agreeLock"><span><b>제출한 뒤에는 후기를 고치거나 다시 낼 수 없습니다.</b></span></label>
-    <label class="chk"><input type="checkbox" id="agreePost"><span>작성한 글과 사진을 위드메모리 홈페이지(상품 후기, 메인·상세페이지)에 게시하는 데 동의합니다. 적립금을 드린 후기는 그 사실을 함께 적어 게시합니다.</span></label>
+    <label class="chk"><input type="checkbox" id="agree"><span><b>제출한 뒤에는 후기를 고치거나 다시 낼 수 없습니다.</b><br>작성한 글과 사진을 위드메모리 홈페이지(상품 후기, 메인·상세페이지)에 게시하는 데 동의합니다. 적립금을 드린 후기는 그 사실을 함께 적어 게시합니다.</span></label>
   </div>
 
   <button id="btn" type="button" hidden>후기 제출하기</button>
@@ -252,7 +251,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
       : !pick() ? ['후기를 남기실 주문을 골라 주세요.', $('orderCard')]
       : len() < MIN ? ['글을 20자 이상 적어 주세요.', $('text')]
       : !PHOTOS.length ? ['사진을 1장 이상 올려 주세요.', $('ph')]
-      : !$('agreeLock').checked || !$('agreePost').checked ? ['아래 두 가지에 체크해 주세요.', $('agreeLock')] : null;
+      : !$('agree').checked ? ['아래 내용을 확인하고 체크해 주세요.', $('agree')] : null;
     if (bad) { showErr(bad[0], bad[1]); return; }
     $('err').style.display = 'none';
     btn.disabled = true; btn.textContent = '보내는 중입니다…';
