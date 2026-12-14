@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>위드메모리 · 후기 남기기</title>
+<meta property="og:title" content="위드메모리 · 후기 남기기">
+<meta property="og:description" content="받아 보신 책의 후기를 남겨 주세요.">
+<meta property="og:type" content="website">
+<style>
+:root{--ink:#221D1A;--sub:#6E655E;--line:#ECE5DD;--soft:#F7F3EE;--accent:#9C4A2B;--accent-hover:#86401F;--accent-soft:#F1E5DD;--on-bg:#FDF9F6;--warn:#B03A2E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.6;word-break:keep-all;-webkit-text-size-adjust:100%}
+b{font-weight:700}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid #E5D0C8}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.brand{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em;margin:0 0 18px}
+h1{font-size:24px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
+.lead{font-size:14.5px;color:#4A3F38;margin:0 0 14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:12px}
+.box h2{font-size:15px;margin:0 0 8px;color:var(--accent)}
+.rules{list-style:none;margin:0;padding:0}
+.rules li{position:relative;padding-left:14px;font-size:13.5px;color:#4A3F38;margin:0 0 6px}
+.rules li:last-child{margin:0}
+.rules li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card .hint{font-size:12.5px;color:var(--sub);margin:0 0 4px}
+.card h2 small{font-weight:400;color:var(--sub);font-size:12.5px;margin-left:4px}
+.fl{display:block;font-size:14px;font-weight:600;margin-top:14px}
+input[type=text],input[type=tel],select,textarea{display:block;width:100%;font-size:17px;font-family:inherit;padding:12px 14px;border:1.5px solid #D9CCC2;border-radius:12px;margin-top:6px;background:#fff;color:var(--ink)}
+input[type=text],input[type=tel],select{height:50px}
+select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%239C4A2B' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center/18px no-repeat;padding-right:40px}
+textarea{min-height:96px;resize:vertical;font-size:16px;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.opt input{-webkit-appearance:none;appearance:none;flex:0 0 22px;width:22px;height:22px;margin:1px 0 0;border:1.8px solid #B9ADA3;border-radius:50%;background:#fff;cursor:pointer}
+.opt input:checked{border:7px solid var(--accent)}
+.opt span{font-size:14.5px}
+.opt span small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+.opt.on{border-color:var(--accent);background:var(--on-bg)}
+.sub{display:none;margin-top:10px}
+.ord .det{display:none}
+.ord.on .det{display:block}
+#orderCard[hidden]{display:none}
+.notice{display:none;font-size:13px;color:#4A3F38;background:var(--soft);border-radius:10px;padding:11px 13px;margin-top:10px}
+.note{font-size:12.5px;color:var(--sub);margin:10px 2px 0}
+#lookBtn{display:block;width:100%;height:48px;margin-top:16px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+#lookBtn:hover{background:var(--accent-hover)}
+#lookBtn:disabled{opacity:.4}
+#lookMsg{margin:12px 0 0}
+#btn{display:block;width:100%;height:56px;margin-top:18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(156,74,43,.25)}
+#btn:hover{background:var(--accent-hover)}
+#btn:disabled{opacity:.6;box-shadow:none}
+.err{display:none;color:var(--warn);font-size:14px;font-weight:600;background:#FBEEEC;border-radius:12px;padding:12px 14px;margin:12px 0 0}
+.foot{text-align:center;font-size:12px;color:var(--sub);margin-top:16px}
+#done{display:none}
+#done .top{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px 20px 24px;text-align:center;margin-bottom:12px}
+#done .check{width:56px;height:56px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/30px no-repeat;margin:0 auto 14px}
+#done h1{font-size:22px}
+.stamp{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:12px;padding:10px 16px;margin:12px 0 4px;font-weight:700;font-size:16px}
+.rid{font-size:12.5px;color:var(--sub);margin:4px 0 0}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding-left:30px;margin:0 0 10px;font-size:14px;color:#4A3F38;counter-increment:s}
+.steps li:last-child{margin:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.alert{display:none;font-size:13.5px;color:#4A3F38;background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 14px;margin-bottom:12px}
+</style>
+<style>
+#writeCard[hidden],#orderCard[hidden]{display:none}
+.cnt{font-size:12.5px;color:var(--sub);text-align:right;margin:4px 2px 0}
+.cnt.ok{color:var(--accent)}
+.ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ph .it{position:relative;width:88px;height:88px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.ph .it img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .it button{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:999px;background:rgba(34,29,26,.7);color:#fff;font-size:15px;line-height:26px;padding:0;cursor:pointer}
+#addPh{display:flex;align-items:center;justify-content:center;width:88px;height:88px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font-family:inherit;font-size:14px;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer;font-size:14.5px}
+.chk input{flex:0 0 22px;width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent)}
+</style>
+<link rel="stylesheet" href="ux.css">
+</head>
+<body>
+<div class="wrap">
+<p class="brand">WITH MEMORY · 위드메모리</p>
+
+<div id="form">
+  <h1>후기 남기기</h1>
+  <p class="lead">받아 보신 책은 어떠셨나요? 짧은 글과 사진 한 장이면 충분합니다.</p>
+
+  <div class="box">
+    <h2>먼저 알려 드립니다</h2>
+    <ul class="rules">
+      <li>위드메모리 홈페이지에서 주문하신 분께는 후기 한 건마다 <b>적립금 1,500원</b>을 드립니다. 확인한 뒤 주문하신 아이디로 넣어 드립니다.</li>
+      <li>텀블벅 등 다른 곳에서 주문하신 분은 적립금을 드리지 못합니다. 후기는 똑같이 남기실 수 있습니다.</li>
+      <li>후기는 주문 하나에 한 번 남기실 수 있습니다.</li>
+      <li>게시한 후기는 삭제를 요청하시면 7일 안에 지웁니다. 게시한 날부터 3개월이 되기 전에 삭제를 요청하시면 드린 적립금을 돌려받거나 다음 이용 금액에서 뺍니다(이용약관 제19조 제4항).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>주문하신 분</h2>
+    <p class="hint">주문하실 때 쓰신 성함과 휴대폰 번호를 넣어 주세요.</p>
+    <label class="fl" for="name">성함</label>
+    <input type="text" id="name" autocomplete="name" maxlength="30" placeholder="예: 김민지">
+    <label class="fl" for="phone">휴대폰 번호</label>
+    <input type="tel" id="phone" inputmode="numeric" maxlength="13" placeholder="예: 010-1234-5678" autocomplete="tel">
+    <button type="button" id="lookBtn">주문 조회하기</button>
+    <p class="hint" id="lookMsg" hidden></p>
+  </div>
+
+  <div class="card" id="orderCard" hidden>
+    <h2>어느 주문의 후기인가요?</h2>
+    <p class="hint">책을 받으신 주문만 보입니다.</p>
+    <div id="orderList"></div>
+  </div>
+
+  <div class="card" id="writeCard" hidden>
+    <h2>후기</h2>
+    <label class="fl" for="text" style="margin-top:8px">받아 보신 느낌 <small style="font-weight:400;color:var(--sub);font-size:12.5px">20자 이상</small></label>
+    <textarea id="text" maxlength="2000" placeholder="예: 부모님 목소리로 듣던 이야기를 글로 다시 읽으니 새로웠어요."></textarea>
+    <p class="cnt" id="cnt">0자 / 20자 이상</p>
+
+    <p class="fl">사진 <small style="font-weight:400;color:var(--sub);font-size:12.5px">1장 이상, 3장까지</small></p>
+    <div class="ph" id="ph"><button type="button" id="addPh">+ 사진</button></div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <p class="note">사진이나 글에 부모님 성함·얼굴·글씨, 답하신 이야기 내용, 연락처가 보이면 그 부분을 가린 뒤 게시합니다(이용약관 제19조 제3항).</p>
+
+    <label class="chk"><input type="checkbox" id="agreeLock"><span><b>제출한 뒤에는 후기를 고치거나 다시 낼 수 없습니다.</b></span></label>
+    <label class="chk"><input type="checkbox" id="agreePost"><span>작성한 글과 사진을 위드메모리 홈페이지(상품 후기, 메인·상세페이지)에 게시하는 데 동의합니다. 적립금을 드린 후기는 그 사실을 함께 적어 게시합니다.</span></label>
+  </div>
+
+  <button id="btn" type="button" hidden>후기 제출하기</button>
+  <p class="err" id="err"></p>
+  <p class="note">입력하신 성함·휴대폰 번호는 주문 확인과 적립금 지급에만 씁니다.</p>
+  <p class="foot">궁금하신 점은 카카오톡 채널 '위드메모리'로 알려 주세요.</p>
+</div>
+
+<div id="done">
+  <div class="top">
+    <div class="check"></div>
+    <h1>후기를 받았습니다</h1>
+    <p class="lead" style="margin:8px 0 0">소중한 후기 고맙습니다.</p>
+    <div class="stamp" id="dPoint">적립금 1,500원은 확인한 뒤 넣어 드립니다</div>
+  </div>
+</div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwsCtsBRr9BASIk1J3XYXgb4OngI7u6iQOUrkQBfBgxXDs6aGOJ-A42PVWRIVJjOZYP/exec';
+  try { fetch(API_URL + '?ping=1', { mode: 'no-cors' }); } catch (e) {}
+  var nonce = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  var MIN = 20, MAXPH = 3, ORDERS = [], PHOTOS = [], lastKey = '';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function key() { return $('name').value.trim() + '|' + $('phone').value.replace(/\D/g, ''); }
+  function say(t) { $('lookMsg').textContent = t; $('lookMsg').hidden = !t; }
+  function pick() { var r = document.querySelector('input[name="order"]:checked'); return r ? r.value : ''; }
+  function showErr(msg, el) { var e = $('err'); e.textContent = msg; e.style.display = 'block'; (el || e).scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function post(body, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false, ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (done) return; done = true; if (ctl) ctl.abort(); reject(new Error('timeout')); }, ms);
+      fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (done) return; done = true; clearTimeout(timer); resolve(j); })
+        .catch(function (e) { if (done) return; done = true; clearTimeout(timer); reject(e); });
+    });
+  }
+
+  $('phone').addEventListener('input', function () {
+    var n = this.value.replace(/\D/g, '').slice(0, 11);
+    this.value = n.replace(/^(\d{1,3})(\d{1,4})?(\d{1,4})?$/, function (m, a, b, c) { return [a, b, c].filter(Boolean).join('-'); });
+  });
+
+  // 주문 목록: 책을 받았고 아직 후기를 안 낸 주문만 (서버 리뷰.js rvOrders_)
+  function drawOrders() {
+    $('orderCard').hidden = !ORDERS.length;
+    $('orderList').innerHTML = ORDERS.map(function (o) {
+      return '<label class="opt ord"><input type="radio" name="order" value="' + esc(o.k) + '">' +
+        '<span>' + esc(o.name || '주문') + '<small>주문번호 끝 ' + esc(o.k) + ' · 주문일 ' + esc(o.date || '-') + '</small>' +
+        '<small>' + (o.point ? '적립금 1,500원 대상' : '적립금 대상 아님(다른 곳에서 주문)') + '</small></span></label>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="order"]'), function (el) {
+      el.addEventListener('change', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.ord'), function (o) { o.classList.toggle('on', o.querySelector('input').checked); });
+        $('writeCard').hidden = false; $('btn').hidden = false;
+      });
+    });
+    if (!ORDERS.length) { $('writeCard').hidden = true; $('btn').hidden = true; }
+  }
+  $('lookBtn').addEventListener('click', function () {
+    var n = $('name').value.trim(), ph = $('phone').value.replace(/\D/g, '');
+    if (!n) { showErr('성함을 입력해 주세요.', $('name')); return; }
+    if (!/^01\d{8,9}$/.test(ph)) { showErr('휴대폰 번호를 확인해 주세요.', $('phone')); return; }
+    $('err').style.display = 'none';
+    var lb = $('lookBtn'), k = key();
+    lb.disabled = true; lb.textContent = '조회하는 중입니다…'; say('');
+    post({ action: 'reviewlist', name: n, phone: ph }, 15000)
+      .then(function (r) {
+        if (k !== key()) return;
+        if (r && r.ok === false) { say(r.error); return; }
+        ORDERS = (r && r.orders) || []; lastKey = k; drawOrders();
+        say(ORDERS.length ? '' : '후기를 남기실 주문이 없어요. 책을 받으신 뒤에 남기실 수 있고, 이미 후기를 내신 주문은 보이지 않아요.');
+      })
+      .catch(function () { say('조회하지 못했어요. 다시 눌러 주세요.'); })
+      .then(function () { lb.disabled = false; lb.textContent = '주문 조회하기'; });
+  });
+  function reset() { if (!lastKey || key() === lastKey) return; lastKey = ''; ORDERS = []; drawOrders(); say(''); }
+  $('name').addEventListener('input', reset);
+  $('phone').addEventListener('input', reset);
+
+  function len() { return $('text').value.replace(/\s/g, '').length; }
+  $('text').addEventListener('input', function () { var n = len(); $('cnt').textContent = n + '자 / 20자 이상'; $('cnt').classList.toggle('ok', n >= MIN); });
+
+  // 사진: 긴 쪽 1600px JPEG로 줄여서 보냄
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); resolve(cv.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('img')); };
+      img.src = url;
+    });
+  }
+  function drawPh() {
+    $('ph').innerHTML = PHOTOS.map(function (d, i) { return '<div class="it"><img src="' + d + '" alt="올린 사진 ' + (i + 1) + '"><button type="button" data-i="' + i + '" aria-label="사진 빼기">×</button></div>'; }).join('') +
+      (PHOTOS.length < MAXPH ? '<button type="button" id="addPh">+ 사진</button>' : '');
+    var a = $('addPh'); if (a) a.addEventListener('click', function () { $('file').click(); });
+    Array.prototype.forEach.call(document.querySelectorAll('.ph .it button'), function (b) {
+      b.addEventListener('click', function () { PHOTOS.splice(Number(b.getAttribute('data-i')), 1); drawPh(); });
+    });
+  }
+  $('addPh').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function () {
+    var files = Array.prototype.slice.call(this.files || [], 0, MAXPH - PHOTOS.length); this.value = '';
+    files.reduce(function (p, f) { return p.then(function () { return shrink(f).then(function (d) { PHOTOS.push(d); }); }); }, Promise.resolve())
+      .catch(function () { showErr('사진을 열지 못했어요. 다른 사진으로 골라 주세요.'); })
+      .then(drawPh);
+  });
+
+  var btn = $('btn');
+  btn.addEventListener('click', function () {
+    var bad = !lastKey || key() !== lastKey ? ['성함과 번호를 넣고 주문 조회하기를 눌러 주세요.', $('lookBtn')]
+      : !pick() ? ['후기를 남기실 주문을 골라 주세요.', $('orderCard')]
+      : len() < MIN ? ['글을 20자 이상 적어 주세요.', $('text')]
+      : !PHOTOS.length ? ['사진을 1장 이상 올려 주세요.', $('ph')]
+      : !$('agreeLock').checked || !$('agreePost').checked ? ['아래 두 가지에 체크해 주세요.', $('agreeLock')] : null;
+    if (bad) { showErr(bad[0], bad[1]); return; }
+    $('err').style.display = 'none';
+    btn.disabled = true; btn.textContent = '보내는 중입니다…';
+    post({ action: 'review', nonce: nonce, name: $('name').value.trim(), phone: $('phone').value.replace(/\D/g, ''), pick: pick(),
+      text: $('text').value, photos: PHOTOS, agreeLock: true, agreePost: true }, 60000)
+      .then(function (res) {
+        if (!res || !res.ok) { showErr((res && res.error) || '보내지 못했습니다. 잠시 후 다시 눌러 주세요.'); return; }
+        $('dPoint').style.display = res.point ? 'inline-block' : 'none';
+        $('form').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
+      })
+      .catch(function () { showErr('연결이 원활하지 않습니다. 다시 눌러 주세요. 두 번 눌러도 한 번만 접수됩니다.'); })
+      .then(function () { btn.disabled = false; btn.textContent = '후기 제출하기'; });
+  });
+})();
+</script>
+<script src="ux.js"></script>
+</body>
+</html>
