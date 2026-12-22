@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<title>위드메모리 · 진행 상황</title>
+<meta property="og:title" content="위드메모리 · 진행 상황">
+<meta property="og:description" content="지금 어느 단계인지, 언제까지인지 바로 보실 수 있어요.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<style>
+/* 신청하신 분이 성함·휴대폰으로 지금 단계·남은 기한·송장·환불을 보는 페이지. 서버: apps-script/진행상황.js
+   답한 질문 수는 보여 주지 않음 (약관 제9조 제11항: 첫 답·절반·제출까지만 알림) */
+:root{--white:#FFFFFF;--cream:#FBF5EE;--brown:#A0482C;--brown-dk:#8A3D24;--ink:#2B2622;--sub:rgba(43,38,34,.66);--line:rgba(43,38,34,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--white)}
+body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:17px;line-height:1.7;word-break:keep-all;-webkit-text-size-adjust:100%}
+p,h1,h2,ol,ul{margin:0;padding:0;text-wrap:pretty}
+h1,.ttl{text-wrap:balance}
+ol,ul{list-style:none}
+[hidden]{display:none!important}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:48px 24px 64px}
+.brand{font-size:14px;font-weight:600;color:var(--brown);letter-spacing:.08em}
+h1{font-size:26px;line-height:1.45;font-weight:600;margin:16px 0 0}
+.d{font-size:16px;color:var(--sub);margin-top:16px}
+.fl{display:block;font-size:16px;font-weight:600;margin-top:24px}
+input{display:block;width:100%;height:56px;margin-top:8px;padding:0 16px;border:1px solid rgba(43,38,34,.3);border-radius:8px;background:var(--white);color:var(--ink);font-family:inherit;font-size:18px}
+input:focus{outline:2px solid var(--brown);outline-offset:-1px;border-color:var(--brown)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:32px;padding:8px 24px;border-radius:999px;border:1px solid var(--brown);font-family:inherit;font-size:17px;font-weight:700;background:var(--brown);color:var(--white);text-decoration:none;cursor:pointer;box-shadow:0 6px 16px rgba(160,72,44,.25)}
+.btn:hover{background:var(--brown-dk)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.btn.sub{background:var(--white);color:var(--brown);box-shadow:none;margin-top:16px}
+.btn.sub:hover{background:var(--brown);color:var(--white)}
+.err{color:var(--brown);font-size:16px;font-weight:600;margin-top:16px}
+.note{font-size:15px;color:var(--sub);margin-top:16px}
+/* 신청이 여러 개일 때 고르는 칸 */
+.pick{margin-top:24px;display:grid;gap:8px}
+.pick button{display:block;width:100%;min-height:56px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font-family:inherit;font-size:16px;line-height:1.5;text-align:left;cursor:pointer}
+.pick button[aria-pressed=true]{border-color:var(--brown);background:var(--cream)}
+.pick small{display:block;font-size:15px;color:var(--sub)}
+/* 지금 단계 */
+.now{margin-top:32px}
+.prod{font-size:15px;color:var(--sub)}
+.now .ttl{font-size:26px;line-height:1.45;margin-top:8px}
+.due{margin-top:24px;padding:16px;background:var(--cream);border-radius:8px}
+.due span{display:block;font-size:15px;color:var(--sub)}
+.due b{display:block;font-size:20px;line-height:1.5;font-weight:600}
+.due em{display:block;font-style:normal;font-size:16px;font-weight:600;color:var(--brown)}
+.facts{margin-top:24px;border-top:1px solid var(--line)}
+.facts li{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.facts b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.box{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.box b{font-weight:600}
+h2{font-size:18px;font-weight:600;margin-top:48px}
+/* 단계 줄 */
+.steps{margin-top:16px}
+.steps li{position:relative;padding:0 0 24px 40px;color:var(--sub)}
+.steps li:last-child{padding-bottom:0}
+.steps li:before{content:"";position:absolute;left:4px;top:7px;width:16px;height:16px;border-radius:50%;border:1px solid rgba(43,38,34,.3);background:var(--white);z-index:1}
+.steps li:not(:last-child):after{content:"";position:absolute;left:12px;top:24px;bottom:-7px;width:1px;background:var(--line)}
+.steps .done:before{background:var(--brown);border-color:var(--brown)}
+.steps .done:not(:last-child):after{background:var(--brown)}
+.steps .on:before{left:2px;top:5px;width:20px;height:20px;border-color:var(--brown);background:radial-gradient(var(--brown) 0 5px,var(--white) 6px)}
+.steps b{display:block;font-size:17px;font-weight:400}
+.steps .done b{color:var(--ink)}
+.steps .on b{color:var(--ink);font-weight:600}
+.steps span{display:block;font-size:15px}
+.steps .on span{color:var(--brown);font-weight:600}
+.links{margin-top:48px;border-top:1px solid var(--line)}
+.links a{display:flex;align-items:center;justify-content:space-between;min-height:56px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:16px}
+.links a:after{content:"";width:8px;height:8px;margin-right:4px;border-top:1px solid var(--brown);border-right:1px solid var(--brown);transform:rotate(45deg)}
+.links a:hover{color:var(--brown)}
+.again{display:block;width:100%;min-height:48px;margin-top:24px;border:0;background:none;color:var(--sub);font-family:inherit;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media (min-width:768px){#app{padding-top:64px}}
+</style>
+<link rel="stylesheet" href="ux.css">
+</head>
+<body>
+<div id="app">
+  <p class="brand">WITH MEMORY</p>
+
+  <form id="form" novalidate>
+    <h1>진행 상황 보기</h1>
+    <p class="d">지금 어느 단계인지, 언제까지인지 바로 보실 수 있어요. 결제하실 때 쓰신 성함과 휴대폰 번호를 넣어 주세요.</p>
+    <label class="fl" for="name">신청하신 분 성함</label>
+    <input type="text" id="name" autocomplete="name" maxlength="30" placeholder="예: 김민지">
+    <label class="fl" for="phone">휴대폰 번호</label>
+    <input type="tel" id="phone" inputmode="numeric" maxlength="13" placeholder="예: 010-1234-5678" autocomplete="tel">
+    <p class="err" id="err" role="alert" hidden></p>
+    <button type="submit" class="btn" id="btn">진행 상황 보기</button>
+    <p class="note">입력하신 성함과 번호는 신청을 찾는 데만 써요.</p>
+  </form>
+
+  <div id="loading" class="ux-skw" role="status" aria-label="불러오는 중" hidden><span class="ux-sk h"></span><span class="ux-sk l"></span><span class="ux-sk s"></span><span class="ux-sk b"></span><p>찾고 있어요. 몇 초 걸릴 수 있어요.</p></div>
+
+  <div id="out" tabindex="-1" style="outline:none" hidden></div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwsCtsBRr9BASIk1J3XYXgb4OngI7u6iQOUrkQBfBgxXDs6aGOJ-A42PVWRIVJjOZYP/exec';
+  var CHANNEL = 'https://pf.kakao.com/_xhKgaX', EPOST = 'https://service.epost.go.kr/trace.RetrieveDomRigiTraceList.comm?sid1=';
+  try { fetch(API_URL + '?ping=1', { mode: 'no-cors' }); } catch (e) {}
+  var LIST = [], TODAY = '', sel = 0;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function kday(k) { var a = String(k).split('-').map(Number); return a[1] + '월 ' + a[2] + '일(' + '일월화수목금토'.charAt(new Date(Date.UTC(a[0], a[1] - 1, a[2])).getUTCDay()) + ')'; }
+  function left(k) {
+    var n = Math.round((Date.parse(k) - Date.parse(TODAY)) / 86400000);
+    return n > 0 ? n + '일 남았어요' : n === 0 ? '오늘까지예요' : '';
+  }
+  function due(label, k, night, more) {
+    return '<div class="due"><span>' + label + '</span><b>' + kday(k) + (night ? ' 밤 11시 59분까지' : '') + '</b><em>' + (more == null ? left(k) : more) + '</em></div>';
+  }
+  function facts(rows) { return rows.length ? '<ul class="facts">' + rows.map(function (r) { return '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>'; }).join('') + '</ul>' : ''; }
+  function p(t) { return t ? '<p class="d">' + t + '</p>' : ''; }
+  function btn(href, t, sub) { return '<a class="btn' + (sub ? ' sub' : '') + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + t + '</a>'; }
+
+  // 지금 단계마다 보여 줄 것: 제목, 본문(HTML)
+  var LV = ['아직 첫 답 전이에요', '첫 답을 남기셨어요', '절반을 넘기셨어요', '제출하셨어요'];
+  function whoRows(o) {
+    return (o.who || []).map(function (w) { return [(o.kid ? ['신청하신 분', '배우자'] : o.people > 1 ? ['첫 번째 부모님', '두 번째 부모님'] : ['부모님'])[w.i - 1], o.stage === 'collect' && w.lv < 3 ? (w.lv ? '답을 받았어요' : w.photo ? '올리신 사진을 확인하고 있어요' : '녹음이 없어요') : w.photo && w.lv < 3 ? '사진 링크를 보내 드렸어요' : LV[w.lv]]; });
+  }
+  function sheetRows(o) {
+    if (!o.hand || !o.sheets) return [];
+    if (!o.sheets.length) return [['기록지', '우체국 택배로 보내 드려요']];
+    return o.sheets.map(function (s, i) {
+      return [o.sheets.length > 1 ? '기록지 ' + (i + 1) : '기록지', s.state === 'done' ? '돌려받았어요' : s.state === 'scheduled' ? esc(s.pick) + '에 가지러 가요' : s.state === 'requested' ? '회수 신청을 받았어요'
+        : s.got ? '도착했어요 · 다 쓰시면 회수를 신청해 주세요' : '보냈어요 · 송장 ' + esc(s.inv)];
+    });
+  }
+  function K(o, a, b) { return o.kid ? b : a; }
+  var FEE = '결제 금액에서 3,000원을 뺀 금액을 환불해 드려요.';   // 약관 제6조 제4항
+  function LATE(o) { return '기한이 지나면 신청이 끝나고 ' + (o.fund ? '환불 기준에 따라' : '결제 금액에서 3,000원을 빼고') + ' 환불해 드려요.'; }   // 텀블벅은 정산 뒤 수수료도 빼므로(약관 제17조 제5항) 금액을 적지 않음
+  var VIEW = {
+    sending: function (o) { return ['안내를 보내 드리고 있어요', p('몇 분 안에 카카오톡으로 보내 드리고, 밤에는 다음 날 아침에 보내 드려요. 그래도 받지 못하셨으면 카카오톡 채널로 알려 주세요.')]; },
+    consent: function (o) {
+      return [K(o, '부모님의 동의를 기다리고 있어요', '동의를 기다리고 있어요'), due('동의 기한', o.due, 1) +
+        p('카카오톡으로 받으신 안내의 [동의하기]에서 ' + K(o, '부모님 동의를', '동의를') + ' 받아 주세요.' + (o.people > 1 ? ' 두 분 모두 마치셔야 다음으로 넘어가요.' : '') + ' ' + LATE(o)) +
+        (o.kid ? '' : btn('hello.html', '부모님께 보여 드릴 소개 보기') + btn('gift.html', '선물 카드 만들기', 1))];
+    },
+    input: function (o) { return ['질문과 시작일을 정해 주세요', due('정보 입력 기한', o.due, 1) + p('카카오톡으로 받으신 안내의 [정보 입력하기]에서 정하실 수 있어요. ' + LATE(o))]; },
+    check: function () { return ['신청 내용을 확인하고 있어요', p('확인이 끝나면 카카오톡으로 안내해 드려요.')]; },
+    expired: function (o) { return ['기한이 지나 신청이 끝났어요', p((o.step === 'input' ? '정보 입력' : '동의') + ' 기한(2주)이 지났어요. ' + (o.fund ? '환불 방법과 금액은 카카오톡으로 안내해 드려요.' : FEE))]; },
+    wait: function (o) {
+      return ['시작일을 기다리고 있어요', due('시작일', o.rec, 0) + p([o.link ? '시작일 아침 9시에 질문이 카카오톡으로 한 번에 도착해요.' : '', o.hand ? '기록지는 시작일에 우체국 택배로 보내 드려요.' : ''].filter(Boolean).join(' ')) +
+        (o.change ? '<div class="box">시작일은 <b>' + kday(o.changeBy) + ' 밤 11시 59분</b>까지 바꾸실 수 있어요.' + btn('change.html', '시작일 바꾸기', 1) + '</div>' : p('시작일을 바꾸실 수 있는 기한(시작일 4일 전)은 지났어요.'))];
+    },
+    answer: function (o) {
+      var all = o.who.length && o.who.every(function (w) { return w.lv === 3; });
+      return [all && !o.hand ? '이야기를 모두 받았어요' : K(o, '부모님의 이야기를 기다리고 있어요', '아이에게 남길 이야기를 기다리고 있어요'), due('답하는 기한', o.end, 1) + facts(whoRows(o).concat(sheetRows(o))) +
+        (o.stop ? p('한 분은 환불 신청으로 진행을 멈췄고, 다른 한 분은 그대로 진행해요.') : '') +
+        p(!o.who.length && o.link ? (o.rec === TODAY ? '질문은 오늘 아침 9시에 카카오톡으로 보내 드려요.' : '질문을 받지 못하셨으면 카카오톡 채널로 알려 주세요.') : all || !o.link ? '' : '답은 편하실 때 조금씩 남기셔도 돼요. ' + K(o, '부모님 옆에서 같은 링크로 도와드리셔도 괜찮아요.', '저장한 답은 그대로 남아 있어요.'))];
+    },
+    collect: function (o) {
+      return ['답하는 기한이 끝났어요', facts(whoRows(o).concat(sheetRows(o))) + p(none(o) ? '남겨 주신 녹음이 없어 책은 보내 드리지 않고 환불해 드려요.' : noRec(o) ? '받은 내용을 확인하고 있어요.'
+        : (o.hand ? '기록지를 돌려받으면 ' : '받은 답을 확인하고 ') + (o.first ? '책을' : '속지를') + ' 만들기 시작해요.') + auto(o)];
+    },
+    make: function (o) {
+      return [o.first ? '책을 만들고 있어요' : '속지를 만들고 있어요', (o.due ? due('보내 드릴 날', o.due, 0, '이날까지 보내 드려요') : '') + p('받은 답을 정리해 ' + (o.first ? '책과 함께 ' : '') + '상자 하나로 보내 드려요.') + auto(o)];
+    },
+    sent: function (o) {
+      var ep = /우체국/.test(o.courier) && o.inv, rows = [['택배사', esc(o.courier)], ['송장번호', esc(o.inv)]];
+      if (o.ship) rows.push(['보낸 날', kday(o.ship)]);
+      if (o.got) rows.push(['도착한 날', kday(o.got)]);
+      return [o.got ? '보내 드린 상자가 도착했어요' : '상자를 보내 드렸어요', facts(rows) + (ep && !o.got ? btn(EPOST + encodeURIComponent(o.inv.replace(/\D/g, '')), '배송 조회하기') : '') +
+        (o.qr ? (o.qrEnd ? (o.qrEnd >= TODAY ? due('QR로 내려받으실 수 있는 기한', o.qrEnd, 1) : p('QR로 내려받으실 수 있는 기한(' + kday(o.qrEnd) + ')은 지났어요.')) : p('안내지의 QR은 상자를 받으신 날부터 30일째 되는 날 밤 11시 59분까지 쓰실 수 있어요.')) : '') +
+        (o.full ? p('PDF와 웹책은 상자를 보내 드린 날부터 10영업일 안에 카카오톡으로 링크를 보내 드려요.') : '') + auto(o)];
+    },
+    hold: function (o) { return [o.refund ? '환불 신청으로 진행을 멈췄어요' : '진행을 잠시 멈췄어요', p((o.step === 'wait' ? '시작일이 되어도 질문을 보내지 않아요.' : '녹음 링크도 닫아 두었어요.') + ' 계속 진행하고 싶으시면 카카오톡 채널로 알려 주세요. ' + (o.step === 'wait' ? '시작일을 다시 정해 드려요.' : '멈춘 기간만큼 답하는 기한을 늦춰 드려요.'))]; },
+    cancel: function (o) { return ['취소된 신청이에요', p('이 신청은 더 진행하지 않아요.')]; },
+    etc: function () { return ['카카오톡 채널로 안내해 드려요', p('이 상품의 진행 상황은 카카오톡 채널로 물어봐 주세요.')]; }
+  };
+  function noRec(o) { return o.stage === 'collect' && !o.hand && o.who.length && o.who.every(function (w) { return !w.lv; }); }
+  function none(o) { return noRec(o) && !o.photo; }   // 녹음 답이 하나도 없음 → 책을 안 보내고 환불 (약관 제14조 제3항)
+  function auto(o) { return o.auto ? '<div class="box">답하지 않은 녹음 질문' + (o.photo ? '과 올리지 않은 사진' : '') + '은 따로 신청하지 않으셔도 계산해서 환불해 드려요.</div>' : ''; }   // 약관 제8조 제4항, 제9조 제10항
+  function refund(o) {
+    var r = o.refund; if (!r) return '';
+    var at = r.at.slice(0, 10), t = kday(at) + ' ' + r.at.slice(11);
+    return '<div class="box"><b>' + (r.ask ? '환불 상담' : '환불 신청') + '</b><br>' + (r.state === 'done' ? t + '에 신청하신 내용의 처리를 마쳤어요.' : t + '에 신청하셨어요. ' + (r.ask ? '확인한 뒤 연락드릴게요.' : '신청을 확인한 날부터 3영업일 안에 환불해 드려요.')) + '</div>';   // 약관 제17조 제2항
+  }
+  function steps(o) {
+    var S = [['consent', K(o, '부모님 동의', '동의')], ['input', '정보 입력'], ['wait', '시작일'], ['answer', '이야기 남기기'], ['make', o.first ? '책 만들기' : '속지 만들기'], ['sent', '보내 드림']];
+    if (!o.consent) S.shift();   // 동의를 다시 받지 않는 이어서 상품
+    var at = S.map(function (s) { return s[0]; }).indexOf(o.step), end = o.stage === 'sent';
+    if (at < 0) return '';
+    return '<h2>전체 순서</h2><ol class="steps">' + S.map(function (s, i) {
+      var done = i < at || end, on = i === at && !end;
+      var sub = s[0] === 'wait' && o.rec ? kday(o.rec) : s[0] === 'answer' && o.end && !done ? (o.stage === 'collect' ? '기한이 끝났어요' : kday(o.end) + '까지') : s[0] === 'make' && on && o.due ? kday(o.due) + '까지 보내 드려요' : s[0] === 'make' && !done ? '답을 모두 받은 다음 날부터 10영업일 안에 보내 드려요' : s[0] === 'sent' && end && o.ship ? kday(o.ship) : '';
+      return '<li class="' + (done ? 'done' : on ? 'on' : '') + '"' + (on ? ' aria-current="step"' : '') + '><b>' + s[1] + '</b><span>' + (on ? (o.stage === 'hold' ? '멈춤' : '지금') + (sub ? ' · ' + sub : '') : done ? sub || '마쳤어요' : sub) + '</span></li>';
+    }).join('') + '</ol>';
+  }
+
+  function draw() {
+    var o = LIST[sel], v = (VIEW[o.stage] || VIEW.etc)(o), over = /^(cancel|etc|expired)$/.test(o.stage), H = LIST.length > 1 ? 'h2' : 'h1';
+    $('out').innerHTML = (LIST.length > 1 ? '<h1>신청이 ' + LIST.length + '개 있어요</h1><div class="pick" role="group" aria-label="보실 신청">' + LIST.map(function (x, i) {
+        return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === sel) + '">' + esc(x.name) + '<small>' + (x.stage === 'cancel' ? '취소 · ' : '') + (x.day ? kday(x.day) + ' 신청 · ' : '') + '주문번호 끝 ' + esc(x.k) + '</small></button>';
+      }).join('') + '</div>' : '') +
+      '<div class="now">' + (LIST.length > 1 ? '' : '<p class="prod">' + esc(o.name) + '<br>' + (o.day ? kday(o.day) + ' 신청 · ' : '') + '주문번호 끝 ' + esc(o.k) + '</p>') +
+      '<' + H + ' class="ttl">' + v[0] + '</' + H + '>' + v[1] + refund(o) + '</div>' + (over || noRec(o) ? '' : steps(o)) +
+      '<div class="links">' + (over || o.stage === 'hold' ? '' : '<a href="refund-request.html" target="_blank" rel="noopener">환불 신청</a>') +
+      '<a href="https://with-memory.com/refund" target="_blank" rel="noopener">환불 기준 보기</a><a href="' + CHANNEL + '" target="_blank" rel="noopener">카카오톡으로 물어보기</a></div>' +
+      '<p class="note">방금 바꾸신 내용은 5분쯤 뒤에 보여요.</p><button type="button" class="again">다른 번호로 보기</button>';
+    [].forEach.call($('out').querySelectorAll('.pick button'), function (b) { b.addEventListener('click', function () { sel = +b.getAttribute('data-i'); draw(); $('out').querySelectorAll('.pick button')[sel].focus(); }); });
+    $('out').querySelector('.again').addEventListener('click', function () { view('form'); $('name').focus(); });
+  }
+  function view(id) { ['form', 'loading', 'out'].forEach(function (k) { $(k).hidden = k !== id; }); window.scrollTo(0, 0); }
+  function showErr(t, el) { $('err').textContent = t; $('err').hidden = !t; if (el) el.focus(); }
+
+  $('phone').addEventListener('input', function () {
+    var n = this.value.replace(/\D/g, '').slice(0, 11);
+    this.value = n.replace(/^(\d{1,3})(\d{1,4})?(\d{1,4})?$/, function (m, a, b, c) { return [a, b, c].filter(Boolean).join('-'); });
+  });
+  function post(body, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false, timer = setTimeout(function () { if (!done) { done = true; reject(new Error('timeout')); } }, ms);
+      fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!done) { done = true; clearTimeout(timer); resolve(j); } })
+        .catch(function (e) { if (!done) { done = true; clearTimeout(timer); reject(e); } });
+    });
+  }
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = $('name').value.trim(), ph = $('phone').value.replace(/\D/g, '');
+    if (!n) return showErr('성함을 입력해 주세요.', $('name'));
+    if (!/^01\d{8,9}$/.test(ph)) return showErr('휴대폰 번호를 확인해 주세요.', $('phone'));
+    showErr(''); view('loading');
+    post({ action: 'status', name: n, phone: ph }, 30000).then(function (r) {
+      if (!r || !r.ok) { view('form'); return showErr((r && r.error) || '불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+      if (!r.list.length) { view('form'); return showErr('이 성함과 번호로 찾은 신청이 없어요. 결제하실 때 쓰신 성함과 번호인지 확인해 주세요. 바뀌었으면 카카오톡 채널 "위드메모리"로 알려 주세요.'); }
+      LIST = r.list; TODAY = r.today; sel = Math.max(0, LIST.map(function (o) { return !/^(cancel|etc|expired)$/.test(o.stage); }).indexOf(true));
+      draw(); view('out'); $('out').focus({ preventScroll: true });
+    }).catch(function () { view('form'); showErr('연결이 원활하지 않아요. 다시 눌러 주세요.'); });
+  });
+})();
+</script>
+<script src="ux.js"></script>
+</body>
+</html>

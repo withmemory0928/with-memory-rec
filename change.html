@@ -154,9 +154,9 @@ input:focus{outline:none;border-color:var(--accent)}
   // 날짜를 고르자마자 범위를 벗어났으면 바로 알려 주고 칸을 비움 (아이폰 달력은 min 밖 날짜도 골라짐)
   $('newDate').addEventListener('change', function () {
     var v = this.value;
-    if (v && (v < minNew || v > addDays(today, 21))) {
+    if (v && v < minNew) {   // 늦은 쪽은 서버가 봄(정보 입력일 + 21일, 이어서는 앞 상품 기한 다음 날 + 21일). 여기서 오늘 + 21일로 막으면 이어서 상품은 고를 날이 없음
       this.value = '';
-      showErr('바꾸실 시작일은 ' + kday(minNew) + '부터 ' + kday(addDays(today, 21)) + ' 사이로 골라 주세요.', this);
+      showErr('바꾸실 시작일은 ' + kday(minNew) + ' 이후로 골라 주세요.', this);
     } else if (v) {
       $('err').style.display = 'none';
     }

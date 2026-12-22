@@ -2036,7 +2036,8 @@ window.WMQ={T:["어린 시절", "학창 시절", "젊은 날", "일과 삶", "�
       (d.usePhoto ? '<div><b>사진</b><span>' + d.photoEds + '편에 넣음 (이야기 ' + esc(d.photoMethod.indexOf('/') < 0 ? d.photoMethod : Object.keys(d.photoMethods).map(function (pi) { return (pi === '1' ? K('첫 번째 부모님', '신청하신 분') : K('두 번째 부모님', '배우자')) + ' ' + d.photoMethods[pi]; }).join(', ')) + ')</span></div>' : '') +
       '<div><b>접수번호</b><span>' + esc(res.id || '-') + '</span></div>';
     var nx = ['접수 확인 안내를 카카오톡으로 보내 드려요. 밤늦게 접수하시면 다음 날 아침에 보내 드려요.'];
-    nx.push({ html: '시작일은 시작일 4일 전 23시 59분까지 <a href="change.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">시작일 변경 페이지</a>에서 직접 바꾸실 수 있어요(바꾼 날도 정보 입력일부터 3주 안).' });   // 바로 가는 링크 (2026-11-28)
+    nx.push({ html: '시작일은 시작일 4일 전 23시 59분까지 <a href="change.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">시작일 변경 페이지</a>에서 직접 바꾸실 수 있어요(바꾼 날도 ' + (S.byPrev ? '앞 상품의 답하는 기한 다음 날' : '정보 입력일') + '부터 3주 안).' });   // 바로 가는 링크 (2026-11-28)
+    nx.push({ html: '지금 어느 단계인지는 <a href="status.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">진행 상황 페이지</a>에서 보실 수 있어요.' });
     $('#doneNext').innerHTML = nx.map(function (t) { return '<li>' + (t && t.html ? t.html : esc(t)) + '</li>'; }).join('');
     show('#f', false); show('#done', true);
     window.scrollTo(0, 0);

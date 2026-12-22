@@ -36,6 +36,7 @@ h1{font-size:24px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
 .box h2{font-size:15px;margin:0 0 6px;color:var(--accent)}
 .box p{font-size:14px;color:#4A3F38;margin:0 0 8px}
 .box p:last-child{margin:0}
+.hl{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;padding:8px 16px;border:1px solid var(--accent);border-radius:999px;background:#fff;color:var(--accent);font-size:16px;font-weight:700;text-decoration:none}
 .rule{font-size:13px;color:var(--sub);margin:16px 2px 0}
 
 /* 동의 항목 */
@@ -127,6 +128,12 @@ body.view #stepA,body.view .who,body.view .chk,body.view #allBtn,body.view .alln
   </div>
 
   <div id="stepA">
+  <div class="box" id="helloBox">
+    <h2>부모님께 아직 말씀드리지 않으셨습니까?</h2>
+    <p>부모님께서 무엇을 하시면 되는지 적은 소개 한 장과, 먼저 말씀드릴 때 쓰실 카드를 준비했습니다. 보내신 것만으로 동의가 되지는 않습니다.</p>
+    <a class="hl" href="hello.html" target="_blank" rel="noopener">부모님께 보여 드릴 소개 보기</a>
+    <a class="hl" href="gift.html" target="_blank" rel="noopener">선물 카드 만들기</a>
+  </div>
   <div class="sec" style="margin-top:8px"><b>신청하신 분</b></div>
   <label class="fl" for="aName" id="aNameLb">신청하신 분 성함</label>
   <input type="text" id="aName" autocomplete="name" maxlength="30" placeholder="예: 김민지">
@@ -337,7 +344,7 @@ body.view #stepA,body.view .who,body.view .chk,body.view #allBtn,body.view .alln
   if (KID) {
     document.title = '위드메모리 · 동의 확인';
     $('lead').textContent = '아이에게 남길 이야기를 기록하기 전에, 답하시는 분의 동의를 먼저 받습니다. 신청하신 분이 첫 번째로 답하시는 분입니다. 동의가 확인되면 정보 입력 페이지를 보내 드립니다.';
-    $('guideBox').hidden = true;
+    $('guideBox').hidden = true; $('helloBox').hidden = true;
     $('aNameLb').textContent = '신청하신 분 성함 (첫 번째로 답하시는 분)';
     $('aNote').textContent = '주문하실 때 적은 성함·휴대폰 번호와 같게 적어 주십시오. 주문하신 분이 맞는지 이 번호로 확인합니다.';
     $('ruleTxt').innerHTML = '<b>필수 항목</b>에 하나라도 동의하지 않으시면 서비스를 진행할 수 없고 결제 금액은 모두 환불해 드립니다. <b>5번은 선택</b>이며, 동의하지 않으셔도 서비스는 그대로 진행합니다.';

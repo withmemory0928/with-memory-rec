@@ -73,6 +73,19 @@ button{font-family:inherit;cursor:pointer}
 .redo{margin-top:24px;height:48px;padding:0 20px;border-radius:8px;border:1px solid var(--brown);background:var(--white);color:var(--brown);font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .redo svg{width:20px;height:20px}
 .retry{margin-top:16px;height:48px;padding:0 24px;border-radius:8px;border:1px solid var(--brown);background:var(--white);color:var(--brown);font-size:16px;font-weight:600}
+/* 오늘의 질문 · 질문 듣기 */
+.cap{margin-top:32px;font-size:15px;font-weight:600;color:var(--brown)}
+.today{margin-top:8px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tq{display:flex;gap:12px;width:100%;min-height:64px;padding:16px;border:0;border-top:1px solid var(--line);background:var(--white);color:var(--ink);font-size:17px;line-height:1.55;text-align:left}
+.tq:first-child{border-top:0}
+.tq i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--cream);color:var(--brown);font-style:normal;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.tq.on{color:var(--sub)}
+.tq.on i{background:var(--brown);color:var(--white)}
+.tq:disabled{cursor:default}
+.hear{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:14px;color:var(--sub)}
+.hear button{height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--brown);background:var(--white);color:var(--brown);font-size:16px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.hear button:disabled{opacity:.4}
+.lbl,.state,.retry,.saved .d{scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom))}
 /* 사진 */
 .pframe{width:100%;border:0;display:block;height:520px;margin-top:0}
 /* 아래 고정 버튼 */
@@ -123,6 +136,7 @@ button{font-family:inherit;cursor:pointer}
   var OK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
   var PLAY_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   var PAUSE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var HEAR_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z" fill="currentColor"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
   var BACK_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B2622" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -161,6 +175,52 @@ button{font-family:inherit;cursor:pointer}
     body.t = token;
     return fetch(EXEC_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
+  }
+
+  // 아직 안 올라간 녹음을 이 휴대폰에 잠시 보관 (창을 닫아도 다시 열면 올림). 못 쓰는 브라우저면 예전처럼 동작
+  function keep(mode, fn) {
+    return new Promise(function (done) {
+      try {
+        var o = indexedDB.open('wm-rec', 1);
+        o.onupgradeneeded = function () { o.result.createObjectStore('r'); };
+        o.onerror = function () { done(null); };
+        o.onsuccess = function () {
+          try {
+            var tx = o.result.transaction('r', mode), rq = fn(tx.objectStore('r'));
+            tx.oncomplete = function () { done(rq && rq.result); o.result.close(); };
+            tx.onerror = tx.onabort = function () { done(null); };
+          } catch (e) { done(null); }
+        };
+      } catch (e) { done(null); }
+    });
+  }
+  function keepPut(n, p) { return keep('readwrite', function (s) { return s.put({ blob: p.blob, mime: p.mime, secs: p.secs, at: p.at }, token + ':' + n); }); }
+  // 그사이 새로 녹음한 것이 있으면 지우지 않음
+  function keepDel(n, at) { return keep('readwrite', function (s) { var k = token + ':' + n, g = s.get(k); g.onsuccess = function () { if (g.result && g.result.at === at) s.delete(k); }; return g; }); }
+  // 마감된 뒤 열었을 때: 마감 전에 시작한 녹음이면 서버가 10분까지 받아 줌 (녹음 Code.js lateOk_). 제출한 뒤면 지움
+  function sendKept(drop) {
+    for (var n = 1; n <= nQ(); n++) (function (n) {
+      if (drop) return keep('readwrite', function (s) { return s.delete(token + ':' + n); });
+      keep('readonly', function (s) { return s.get(token + ':' + n); }).then(function (v) {
+        if (!v || !v.blob) return;
+        var r = new FileReader();
+        r.onload = function () {
+          call({ action: 'save', q: n, data: String(r.result).split(',')[1] || '', mime: v.mime, secs: v.secs, at: v.at })
+            .then(function (res) { if (res.ok) keepDel(n, v.at); }).catch(function () {});
+        };
+        r.readAsDataURL(v.blob);
+      });
+    })(n);
+  }
+  function restore() {
+    for (var n = 1; n <= nQ(); n++) (function (n) {
+      keep('readonly', function (s) { return s.get(token + ':' + n); }).then(function (v) {
+        if (!v || !v.blob || pending[n] || active === n) return;
+        pending[n] = { blob: v.blob, mime: v.mime, secs: v.secs, at: v.at, status: 'new' };
+        ctl[n].audio.src = URL.createObjectURL(v.blob);
+        upload(n);
+      });
+    })(n);
   }
 
   function pickMime() {
@@ -202,6 +262,8 @@ button{font-family:inherit;cursor:pointer}
       if (!r.ok && r.code === 'server') return simple('잠시 문제가 생겼습니다', '잠시 문제가 생겼습니다. 1~2분 뒤 새로고침해 주세요. 계속 안 되면 카카오톡 채널로 알려 주세요.');
       if (!r.ok) return simple('열 수 없는 주소입니다', '받으신 링크가 맞는지 확인해 주세요. 계속 열리지 않으면 신청하신 분께 문의해 주세요.');
       info = r; info.saved = info.saved || {};
+      if (r.state === 'submitted') sendKept(true);
+      if (r.state === 'closed') sendKept();
       if (r.state === 'submitted') return simple('제출이 완료되었습니다', '녹음이 모두 전달되었습니다. 감사합니다.', true);
       if (r.state === 'paused') return simple('진행을 잠시 멈췄습니다', '환불 신청을 받아 처리를 마칠 때까지 진행을 멈췄습니다. 다시 진행하게 되면 멈춘 기간만큼 답하는 기한이 늦춰집니다. 문의는 카카오톡 채널 위드메모리로 해 주세요.');   // 환불 신청으로 멈춤 (약관 제17조 제4항)
       if (r.state === 'notyet') return simple('아직 시작일 전이에요', startDay(r.date) + '부터 녹음하실 수 있어요. 그날 아침에 알림톡으로 다시 알려 드립니다.');   // 시작일 전 (약관 제9조 제1항)
@@ -239,46 +301,167 @@ button{font-family:inherit;cursor:pointer}
     ui = { top: top, back: back, cnt: cnt, pi: pi, screens: screens, fm: fm, prev: prev, skip: skip, next: next };
     back.addEventListener('click', function () { if (active === null && !pBusy() && cur > 0) go(cur - 1); });
     prev.addEventListener('click', function () { if (active === null && !pBusy() && cur > 1) go(cur - 1); });
-    skip.addEventListener('click', function () { if (active === null && !pBusy()) go(cur + 1); });
+    skip.addEventListener('click', function () {
+      if (active !== null || pBusy()) return;
+      if (cur > nQ()) return go(cur + 1);
+      skipQ(cur); go(nextQ(cur));
+    });
     next.addEventListener('click', onNext);
     if (info.confirmed) photoConfirm();
     go(0);
+    initHear();
+    if (info.confirmed) restore();
   }
 
   function buildIntro() {
     var s = el('div', 'screen');
     if (info.who) s.appendChild(el('span', 'who', info.who + '께'));
-    var h = el('p', 'h'); h.style.marginTop = info.who ? '0' : '';
-    h.textContent = (info.name ? info.name + '님이 고른 ' : '') + '질문 ' + nQ() + '개가 도착했어요';
-    s.appendChild(h);
-    s.appendChild(el('p', 'd', '질문을 하나씩 보며 편하게 말씀해 주세요. 한 질문에 2~3분이면 충분해요.'));
-    var facts = el('div', 'facts');
-    var addFact = function (k, v) { var f = el('div', 'fact'); f.appendChild(el('span', '', k)); f.appendChild(el('b', '', v)); facts.appendChild(f); };
-    var nd = Object.keys(info.saved).length;   // 진행률 (한 번에 배송: 질문 전부가 한 링크에)
-    addFact('녹음할 질문', nd ? nd + ' / ' + nQ() + '개 녹음함' : nQ() + '개');
-    if (ptok) addFact('사진', '질문 다음에 한 장씩');
-    addFact('마감', dl(info.deadline));
-    s.appendChild(facts);
+    s.h = el('p', 'h'); s.h.style.marginTop = info.who ? '0' : '';
+    s.d = el('p', 'd'); s.cap = el('p', 'cap', '오늘 들려주실 질문'); s.list = el('div', 'today'); s.facts = el('div', 'facts');
+    s.appendChild(s.h); s.appendChild(s.d);
     var lb = el('label', 'chk');
     var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'confirm';
     var box = el('span', 'box'); box.innerHTML = CHECK_SVG;
     lb.appendChild(cb); lb.appendChild(box); lb.appendChild(el('span', '', CONFIRM_TEXT));
-    s.appendChild(lb);
+    [lb, s.cap, s.list, s.facts].forEach(function (x) { s.appendChild(x); });   // 확인 칸은 목록 위에 (안 보이면 시작하기가 왜 안 눌리는지 모름)
     if (info.confirmed) cb.checked = true;
     cb.addEventListener('change', function () { paintFoot(); });
     var ua = navigator.userAgent;
-    if (/KAKAOTALK/i.test(ua)) s.appendChild(el('p', 'hint', /iPhone|iPad|iPod/i.test(ua)
+    s.hint = el('p', 'hint', /iPhone|iPad|iPod/i.test(ua)
       ? '마이크 사용을 묻는 창이 뜨면 "허용"을 눌러 주세요. 녹음이 되지 않으면 화면 아래 공유 버튼에서 "Safari로 열기"를 눌러 주세요.'
-      : '마이크 사용을 묻는 창이 뜨면 "허용"을 눌러 주세요. 녹음이 되지 않으면 오른쪽 위 ⋮ 버튼에서 "다른 브라우저로 열기"를 눌러 주세요.'));
-    s.appendChild(el('p', 'note-s', '녹음은 질문마다 바로 저장돼서 마감까지 며칠에 나눠서 하셔도 돼요. 제출을 누르지 않으셔도 마감 때 저장된 ' + (ptok ? '녹음과 사진이' : '녹음이') + ' 자동으로 전달돼요.'));
-    s.cb = cb;
+      : '마이크 사용을 묻는 창이 뜨면 "허용"을 눌러 주세요. 녹음이 되지 않으면 오른쪽 위 ⋮ 버튼에서 "다른 브라우저로 열기"를 눌러 주세요.');
+    if (/KAKAOTALK/i.test(ua)) s.appendChild(s.hint);
+    s.appendChild(el('p', 'note-s', '녹음은 질문마다 바로 저장돼요. 제출을 누르지 않으셔도 마감 때 저장된 ' + (ptok ? '녹음과 사진이' : '녹음이') + ' 자동으로 전달돼요.'));
+    s.cb = cb; s.lb = lb;
     return s;
+  }
+  // 첫 화면은 녹음할 때마다 달라지므로 돌아올 때 다시 그림
+  function paintIntro() {
+    var s = ui.screens[0], n = answered(), t = todayN(), g = goal(), left = openQs(), over = t >= g, end = daysLeft() === 1;   // end: 오늘이 마지막 날
+    var per = Math.ceil(left.length / Math.max(g, 1)), fits = per <= daysLeft();
+    s.h.textContent = !left.length ? '질문을 다 들려주셨어요' : over ? (end ? '오늘이 마지막 날이에요' : '오늘 이야기를 다 들려주셨어요')
+      : n ? '오늘은 질문 ' + g + '개만 들려주세요' : (info.name ? info.name + '님이 고른 ' : '') + '질문 ' + nQ() + '개가 도착했어요';
+    s.d.textContent = !left.length ? (ptok ? '이제 사진을 올리고 제출을 눌러 주세요.' : '마지막으로 제출을 눌러 주세요.')
+      : over ? (end ? '고맙습니다. 더 하실 수 있으면 조금 더 들려주세요. 오늘 밤 11시 59분이 지나면 저장된 녹음이 자동으로 전달돼요.' : '고맙습니다. ' + TOMORROW + ' 이 창은 닫으셔도 돼요.')
+      : n ? '지금까지 ' + n + '개 들려주셨어요. ' + (fits ? '하루 ' + g + '개씩이면 기한 안에 다 하실 수 있어요.' : '하실 수 있는 만큼만 편하게 들려주세요.')
+      : '한꺼번에 다 하지 않으셔도 돼요. 하루에 ' + g + '개씩, 한 질문에 2~3분이면 충분해요.';
+    s.list.textContent = '';
+    s.list.classList.toggle('hide', over); s.cap.classList.toggle('hide', over);
+    s.hint.classList.toggle('hide', n > 0);   // 한 번 녹음하셨으면 마이크 안내는 필요 없음
+    var ids = Object.keys(info.saved).map(Number).filter(function (k) { return info.saved[k].day === day(); }).sort(function (a, b) { return a - b; });
+    ids.concat(left.slice(0, Math.max(0, g - t))).forEach(function (k) {
+      var b = el('button', 'tq' + (info.saved[k] ? ' on' : '')), i = el('i', '', String(k)); b.type = 'button';
+      if (info.saved[k]) { i.innerHTML = OK_SVG.replace('width="20" height="20"', 'width="16" height="16"'); b.setAttribute('aria-label', '들려주신 질문: ' + info.questions[k - 1]); }
+      b.appendChild(i); b.appendChild(el('span', '', info.questions[k - 1]));
+      b.disabled = !info.confirmed;   // 확인 칸에 체크하고 시작해야 열림
+      b.addEventListener('click', function () { go(k); });
+      s.list.appendChild(b);
+    });
+    s.facts.textContent = '';
+    var addFact = function (k, v) { var f = el('div', 'fact'); f.appendChild(el('span', '', k)); f.appendChild(el('b', '', v)); s.facts.appendChild(f); };
+    addFact('들려주신 질문', n + ' / ' + nQ() + '개');
+    if (ptok) addFact('사진', '질문 다음에 한 장씩');
+    addFact('마감', dl(info.deadline));
+    s.lb.classList.toggle('hide', !!info.confirmed);
+  }
+
+  /* ───────── 오늘의 질문: 하루 3개씩 (2026-12-22) ─────────
+     질문 60~100개를 한 번에 보면 시작하기 어려우므로 오늘 몫만 보여 줌. 더 하시는 것은 막지 않음.
+     밀리면 남은 날수로 나눠 하루 몫이 늘어남(10개까지). 오늘 녹음한 질문은 서버가 주는 저장한 날(day)로 셈 */
+  var TOMORROW = '내일 카카오톡으로 받으신 안내의 [이야기 남기기]를 다시 누르시면 다음 질문이 이어져요.';
+  var DAILY = 3, DAILY_MAX = 10, more = false;   // more: 오늘 몫을 다 하고 '더 들려주기'를 누름
+  function day() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }   // 한국 날짜
+  function daysLeft() { return Math.max(1, Math.floor((info.deadline - Date.now()) / 86400000) + 1); }   // 오늘 포함
+  function todayN() { var d = day(); return Object.keys(info.saved).filter(function (k) { return info.saved[k].day === d; }).length; }
+  function goal() {
+    var rest = nQ() - answered() + todayN();   // 오늘 아침에 남아 있던 질문
+    return Math.min(rest, Math.max(DAILY, Math.min(DAILY_MAX, Math.ceil(rest / daysLeft()))));
+  }
+  // 건너뛴 질문은 이 휴대폰에 기억해 두고, 다른 질문을 다 하신 뒤에 다시 보여 드림
+  var skips = {};
+  try { skips = JSON.parse(localStorage.getItem('wm-skip-' + token)) || {}; } catch (e) {}
+  function skipQ(n) { skips[n] = 1; try { localStorage.setItem('wm-skip-' + token, JSON.stringify(skips)); } catch (e) {} }
+  function openQs() { var a = [], b = []; for (var k = 1; k <= nQ(); k++) if (!info.saved[k]) (skips[k] ? b : a).push(k); return a.concat(b); }
+  function endAt() { return ptok ? nQ() + 1 : nQ(); }
+  function nextQ(n) {   // n 다음에 보일 화면: 바로 다음 질문 → 남은 질문 → 건너뛴 질문 → 끝(사진·제출)
+    var o = openQs(), i;
+    if (n < nQ() && !info.saved[n + 1] && !skips[n + 1]) return n + 1;
+    if (o.length && !skips[o[0]]) return o[0];
+    for (i = 0; i < o.length; i++) if (o[i] > n) return o[i];
+    return endAt();
+  }
+  function askToday() {
+    var dim = el('div', 'dim'), sh = el('div', 'sheet');
+    sh.appendChild(el('div', 'grab'));
+    sh.appendChild(el('h2', '', '오늘 질문 ' + goal() + '개를 다 들려주셨어요'));
+    sh.appendChild(el('p', 'd', '고맙습니다. ' + TOMORROW + ' 더 들려주셔도 좋아요.'));
+    var row = el('div', 'row'); row.style.marginTop = '24px';
+    var on = el('button', 'btn', '더 들려주기'), end = el('button', 'btn main', '오늘은 여기까지'); on.type = end.type = 'button';
+    row.appendChild(on); row.appendChild(end); sh.appendChild(row); dim.appendChild(sh); document.body.appendChild(dim);
+    on.addEventListener('click', function () { dim.remove(); more = true; go(nextQ(cur)); });
+    end.addEventListener('click', function () { dim.remove(); go(0); });
+    dim.addEventListener('click', function (e) { if (e.target === dim) dim.remove(); });
+  }
+
+  /* ───────── 질문 듣기 ─────────
+     ① voice/ 폴더에 미리 만들어 둔 목소리 파일(질문은행 질문) ② 없으면 휴대폰에 든 목소리 ③ 둘 다 없으면 버튼을 숨김
+     안드로이드 카카오톡 안에서는 ②가 안 되므로(카카오 데브톡 130280) ①이 있어야 함. 파일 이름 = 질문 글의 vkey, 목록 = voice/list.txt */
+  var voices = {}, player = null, hearing = 0, noTts = false;
+  function vkey(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
+  function tts() { return !noTts && window.speechSynthesis && window.SpeechSynthesisUtterance ? speechSynthesis : null; }
+  function koVoice() { var v = tts() ? speechSynthesis.getVoices() : []; return v.filter(function (x) { return /^ko/i.test(x.lang); })[0] || null; }
+  function canHear(n) { return !!voices[vkey(info.questions[n - 1])] || !!koVoice(); }
+  function paintHear() {
+    Object.keys(ctl).forEach(function (k) {
+      var c = ctl[k], on = hearing === +k;
+      c.hear.classList.toggle('hide', !canHear(+k) || active === +k);   // 녹음 중에는 감춤: 작은 휴대폰에서 멈춤 버튼이 밀려 내려가지 않게
+      c.hearB.disabled = active !== null;
+      c.hearT.textContent = on ? '그만 듣기' : '질문 듣기';
+    });
+  }
+  function hush() {
+    if (!hearing) return;
+    hearing = 0;
+    if (player) player.pause();
+    if (tts()) speechSynthesis.cancel();
+    paintHear();
+  }
+  function hear(n) {
+    if (hearing === n) return hush();
+    hush();
+    var text = info.questions[n - 1], k = vkey(text);
+    ctl[n].audio.pause();
+    hearing = n; paintHear();
+    var end = function () { if (hearing === n) hush(); };
+    if (voices[k]) {
+      player = player || new Audio();
+      player.onended = end; player.onerror = function () { delete voices[k]; end(); };
+      player.src = 'voice/' + k + '.mp3';
+      return player.play().catch(end);
+    }
+    var u = new SpeechSynthesisUtterance(text), v = koVoice(), began = false;
+    u.lang = 'ko-KR'; u.rate = 0.9; if (v) u.voice = v;
+    u.onstart = function () { began = true; }; u.onend = end; u.onerror = end;
+    speechSynthesis.speak(u);
+    setTimeout(function () { if (!began && hearing === n) { hush(); noTts = true; paintHear(); } }, 4000);   // 소리가 안 나는 브라우저면 버튼을 숨김
+  }
+  function initHear() {
+    fetch('voice/list.txt').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      (t.match(/\b[0-9a-f]{8}\b/g) || []).forEach(function (k) { voices[k] = 1; });
+      paintHear();
+    }).catch(function () {});
+    if (tts()) speechSynthesis.onvoiceschanged = paintHear;
+    paintHear();
   }
 
   function buildQ(n, text) {
     var s = el('div', 'screen');
     s.appendChild(el('p', 'eyebrow', '질문 ' + n));
     s.appendChild(el('p', 'q', text));
+    var hr = el('div', 'hear hide'), hb = el('button', ''), ht = el('span', '', '질문 듣기');
+    hb.type = 'button'; hb.innerHTML = HEAR_SVG; hb.appendChild(ht); hr.appendChild(hb); hr.appendChild(el('span', '', '컴퓨터 목소리예요'));
+    hb.addEventListener('click', function () { hear(n); });
+    s.appendChild(hr);
     var rec = el('div', 'rec');
     var time = el('p', 'timer hide');
     var wave = el('div', 'wave hide'); for (var i = 0; i < 24; i++) wave.appendChild(document.createElement('i'));
@@ -304,12 +487,12 @@ button{font-family:inherit;cursor:pointer}
     s.appendChild(center);
     var audio = document.createElement('audio'); audio.setAttribute('playsinline', ''); audio.preload = 'metadata'; audio.className = 'hide';
     s.appendChild(audio);
-    ctl[n] = { tip: tip, mic: mic, lbl: lbl, lbls: lbls, state: state, time: time, wave: wave, audio: audio, retry: retry, rec: rec, saved: saved, player: player, play: play, ti: ti, tm: tm, okd: okd };
+    ctl[n] = { tip: tip, mic: mic, lbl: lbl, lbls: lbls, state: state, time: time, wave: wave, audio: audio, retry: retry, rec: rec, saved: saved, player: player, play: play, ti: ti, tm: tm, okd: okd, hear: hr, hearB: hb, hearT: ht };
     mic.addEventListener('click', function () { toggle(n); });
     redo.addEventListener('click', function () { toggle(n); });
     retry.addEventListener('click', function () { upload(n); });
     play.addEventListener('click', function () { if (audio.paused) { audio.play().catch(function () {}); } else audio.pause(); });
-    audio.addEventListener('play', function () { play.innerHTML = PAUSE_SVG; });
+    audio.addEventListener('play', function () { hush(); play.innerHTML = PAUSE_SVG; });
     audio.addEventListener('pause', function () { play.innerHTML = PLAY_SVG; });
     audio.addEventListener('ended', function () { play.innerHTML = PLAY_SVG; ti.style.width = '0'; });
     audio.addEventListener('timeupdate', function () { if (audio.duration && isFinite(audio.duration)) ti.style.width = (audio.currentTime / audio.duration * 100) + '%'; });
@@ -337,7 +520,9 @@ button{font-family:inherit;cursor:pointer}
 
   /* ───────── 화면 넘기기 ───────── */
   function go(i) {
+    hush();
     cur = Math.max(0, Math.min(last(), i));
+    if (cur === 0) paintIntro();
     var si = Math.min(cur, nQ() + (ptok ? 1 : 0)), w = pw();   // 사진 화면은 하나를 두고 보이는 사진만 바꿈
     ui.screens.forEach(function (s, k) { s.classList.toggle('hide', k !== si); });
     if (cur > nQ() && w && w.show) w.show(cur - nQ());
@@ -345,13 +530,13 @@ button{font-family:inherit;cursor:pointer}
     window.scrollTo(0, 0);
     paintTop(); paintFoot();
   }
-  function firstOpen() { for (var k = 1; k <= nQ(); k++) if (!info.saved[k]) return k; return ptok ? nQ() + 1 : nQ(); }
+  function firstOpen() { var o = openQs(); return o.length ? o[0] : endAt(); }
 
   function onNext() {
     if (cur === 0) {
       var cb = ui.screens[0].cb;
       if (!cb.checked) return;
-      if (info.confirmed) return go(firstOpen());
+      if (info.confirmed) { more = todayN() >= goal(); return go(firstOpen()); }
       ui.next.disabled = true;
       call({ action: 'confirm' }).then(function (r) {
         if (r.ok) { info.confirmed = true; photoConfirm(); go(firstOpen()); }
@@ -361,7 +546,9 @@ button{font-family:inherit;cursor:pointer}
       return;
     }
     if (cur === last()) return askSubmit();
-    go(cur + 1);
+    if (cur > nQ()) return go(cur + 1);
+    if (!more && openQs().length && todayN() >= goal() && daysLeft() > 1) return askToday();   // 마지막 날에는 멈추지 않음
+    go(nextQ(cur));
   }
 
   function paintTop() {
@@ -370,9 +557,10 @@ button{font-family:inherit;cursor:pointer}
     ui.top.classList.toggle('hide', cur === 0);
     ui.back.disabled = active !== null;
     var w = pw();
-    ui.cnt.textContent = q ? cur + ' / ' + nQ() + ' · 녹음 ' + Object.keys(info.saved).length + '개'
+    var t = todayN(), g = goal(), all = answered() + ' / ' + nQ();
+    ui.cnt.textContent = q ? (more ? '모두 ' + all : '오늘 ' + t + ' / ' + g + ' · 모두 ' + all)
       : (cur > nQ() ? '사진 ' + (cur - nQ()) + ' / ' + nP() + (w && w.check ? ' · 올림 ' + w.check().ph + '장' : '') : '');
-    ui.pi.style.width = (cur / last() * 100) + '%';
+    ui.pi.style.width = (q && !more ? Math.min(1, t / Math.max(g, 1)) : q ? answered() / nQ() : cur / last()) * 100 + '%';
   }
 
   function paintFoot() {
@@ -382,7 +570,7 @@ button{font-family:inherit;cursor:pointer}
     ui.prev.classList.toggle('hide', n <= 1); ui.prev.disabled = active !== null || busy() || pBusy();
     ui.prev.textContent = n > nQ() + 1 ? '이전 사진' : '이전 질문';
     if (n === 0) {
-      b.textContent = info.confirmed ? (Object.keys(info.saved).length ? '이어서 하기' : '시작하기') : '시작하기';
+      b.textContent = !info.confirmed || !answered() ? '시작하기' : !openQs().length ? '제출하러 가기' : todayN() >= goal() ? '더 들려주기' : '이어서 하기';
       b.disabled = !ui.screens[0].cb.checked;
       return;
     }
@@ -427,12 +615,14 @@ button{font-family:inherit;cursor:pointer}
     if (n === cur) paintFoot();
   }
 
-  function setState(n, text, kind) { var s = ctl[n].state; s.textContent = text; s.className = 'state ' + (kind || ''); }
+  // 아래 막대에 가린 것만 보이는 데까지 올림 (질문이 길거나 휴대폰이 작을 때). 이미 보이면 그대로
+  function seen(n, e) { if (n === cur) e.scrollIntoView({ block: 'nearest' }); }
+  function setState(n, text, kind) { var s = ctl[n].state; s.textContent = text; s.className = 'state ' + (kind || ''); if (kind === 'err') seen(n, s); }
   function setSaved(n, p) {
     if (p.warn) setState(n, '녹음이 끊겼어요.\n음악·영상 앱을 끄고 다시 녹음해 주세요.', 'err');
     else if (p.capped) setState(n, MAX_LABEL + '이 되어 녹음이 자동으로 멈추고 저장되었어요.', '');
     else setState(n, '', '');
-    paint(n);
+    paint(n); seen(n, ctl[n].state.textContent ? ctl[n].state : ctl[n].okd);
   }
   // 녹음 중인 질문 말고는 버튼을 잠그고, 저장 중인 질문도 저장이 끝날 때까지 잠근다 (늦게 도착한 이전 녹음이 덮어쓰지 않게)
   function syncMics() {
@@ -441,7 +631,7 @@ button{font-family:inherit;cursor:pointer}
       ctl[n].mic.disabled = (active !== null && active !== n) || (!!p && (p.status === 'uploading' || p.status === 'checking'));
       paint(n);
     });
-    paintFoot();
+    paintHear(); paintFoot();
   }
   function updateProg() { paintFoot(); }
 
@@ -502,6 +692,7 @@ button{font-family:inherit;cursor:pointer}
   }
 
   function startRec(n) {
+    hush();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       return setState(n, micHelp(null), 'err');
     }
@@ -524,7 +715,7 @@ button{font-family:inherit;cursor:pointer}
       ctl[n].retry.classList.add('hide');
       setState(n, '다 말씀하셨으면 버튼을 다시 눌러 주세요.\n앱이나 인터넷 창은 닫지 마세요.', '');
       ctl[n].time.innerHTML = '0:00<small>/ ' + fmt(MAX_SECS) + '</small>';
-      syncMics(); keepAwake(true); startWave(n, s);
+      syncMics(); keepAwake(true); startWave(n, s); seen(n, ctl[n].lbl);
       timer = setInterval(function () {
         var s2 = Math.floor((Date.now() - t0) / 1000);
         ctl[n].time.innerHTML = fmt(Math.min(s2, MAX_SECS)) + '<small>/ ' + fmt(MAX_SECS) + '</small>';
@@ -550,6 +741,8 @@ button{font-family:inherit;cursor:pointer}
     active = null; keepAwake(false);
     ctl[n].audio.src = URL.createObjectURL(blob);
     pending[n] = { blob: blob, mime: mime, secs: secs, at: Date.now(), status: 'new', capped: capped, warn: interrupted || blob.size < secs * 3000 };
+    var p = pending[n];
+    keepPut(n, p).then(function (k) { p.kept = !!k; if (p.lost) showFail(n, p); });
     paint(n);
     upload(n);
   }
@@ -566,7 +759,8 @@ button{font-family:inherit;cursor:pointer}
         if (pending[n] !== p) return;
         if (res.ok) {
           var secs = res.secs != null ? res.secs : p.secs;
-          p.status = 'saved'; info.saved[n] = { secs: secs };
+          p.status = 'saved'; info.saved[n] = { secs: secs, day: day() }; keepDel(n, p.at);
+          if (res.stale) ctl[n].audio.removeAttribute('src');   // 다른 휴대폰에서 더 나중에 녹음한 것이 저장되어 있음
           setSaved(n, res.stale ? { secs: secs } : p);
           syncMics(); updateProg();
         } else if ((res.code === 'closed' || res.code === 'paused') || res.code === 'submitted') {
@@ -583,6 +777,11 @@ button{font-family:inherit;cursor:pointer}
     r.readAsDataURL(p.blob);
   }
 
+  // 서버의 목록으로 맞춤. 물어보는 사이에 저장이 끝난 질문은 그 목록에 아직 없으므로 지우지 않음
+  function syncSaved(r) {
+    var was = info.saved; info.saved = r.saved || {};
+    Object.keys(was).forEach(function (k) { if (pending[k] && pending[k].status === 'saved') info.saved[k] = was[k]; });
+  }
   function fail(n, p) {
     if (p.status === 'saved') return;
     p.status = 'checking';
@@ -591,10 +790,10 @@ button{font-family:inherit;cursor:pointer}
     call({ action: 'info' }).then(function (r) {
       if (pending[n] !== p) return;
       if (r && r.ok) {
-        info.saved = r.saved || {};
+        syncSaved(r);
         var s = info.saved[n];
         if (s && s.secs === p.secs) {
-          p.status = 'saved';
+          p.status = 'saved'; keepDel(n, p.at);
           ctl[n].retry.classList.add('hide');
           setSaved(n, p); syncMics(); updateProg();
           return;
@@ -604,10 +803,12 @@ button{font-family:inherit;cursor:pointer}
     }).catch(function () { if (pending[n] === p) showFail(n, p); });
   }
   function showFail(n, p) {
-    p.status = 'failed';
-    setState(n, '저장하지 못했어요. 인터넷 연결을 확인한 뒤 아래 버튼을 눌러 주세요.', 'err');
+    if (p.status === 'saved') return;   // 확인하는 사이에 저장이 끝남
+    p.status = 'failed'; p.lost = true;
+    setState(n, '저장하지 못했어요. ' + (p.kept ? '녹음은 이 휴대폰에 남아 있으니, ' : '') + '인터넷 연결을 확인한 뒤 아래 버튼을 눌러 주세요.', 'err');
     ctl[n].retry.classList.remove('hide');
     syncMics(); updateProg();
+    seen(n, ctl[n].retry);   // 위에서 안내 글이 다시 나와 자리가 바뀌므로 마지막에
   }
 
   function busy() { return active !== null || Object.keys(pending).some(function (k) { return pending[k].status === 'uploading' || pending[k].status === 'checking'; }); }
@@ -642,16 +843,16 @@ button{font-family:inherit;cursor:pointer}
     var line = function (k, v, warn) { var d = el('div', warn ? 'warn' : ''); d.appendChild(el('span', '', k)); d.appendChild(el('b', '', v)); sum.appendChild(d); };
     line('녹음한 질문', answered() + ' / ' + nQ());
     if (pc) line('사진', pc.ph + ' / ' + nP());
-    if (miss.length) line('녹음하지 않은 질문', '질문 ' + miss.join(', '), true);
+    if (miss.length) line('녹음하지 않은 질문', '질문 ' + miss.slice(0, 5).join(', ') + (miss.length > 5 ? ' 외 ' + (miss.length - 5) + '개' : ''), true);
     if (pc && !pc.ph) line('사진', '사진이 없으면 사진 속지는 만들지 않고 사진 추가 금액은 환불돼요', true);
     if (pc && pc.noStory.length) line('이야기가 없는 사진', '사진 ' + pc.noStory.join(', '), true);
     sh.appendChild(sum);
     var row = el('div', 'row');
-    var no = el('button', 'btn', '돌아가기'); no.type = 'button';
+    var no = el('button', 'btn', miss.length ? '남은 질문 답하기' : '돌아가기'); no.type = 'button';
     var yes = el('button', 'btn main', '제출하기'); yes.type = 'button';
     row.appendChild(no); row.appendChild(yes); sh.appendChild(row);
     dim.appendChild(sh); document.body.appendChild(dim);
-    no.addEventListener('click', function () { dim.remove(); });
+    no.addEventListener('click', function () { dim.remove(); if (miss.length) { more = true; go(miss[0]); } });
     dim.addEventListener('click', function (e) { if (e.target === dim && !yes.disabled) dim.remove(); });
     yes.addEventListener('click', function () {
       yes.disabled = true; no.disabled = true; yes.textContent = '제출하는 중…';
@@ -675,20 +876,21 @@ button{font-family:inherit;cursor:pointer}
 
   // 화면이 다시 보일 때: 저장 중이던 녹음이 서버에 올라갔는지 확인해서 화면 상태를 맞춘다
   document.addEventListener('visibilitychange', function () {
+    if (document.hidden) hush();
     if (document.hidden || !info) return;
     var waiting = Object.keys(pending).filter(function (k) { return pending[k].status === 'uploading' || pending[k].status === 'failed'; });
     if (!waiting.length) return;
     call({ action: 'info' }).then(function (r) {
       if (!r || !r.ok) return;
-      info.saved = r.saved || {};
+      syncSaved(r);
       waiting.forEach(function (k) {
         var p = pending[k], n = +k, s = info.saved[k];
         if (s && s.secs === p.secs) {
-          p.status = 'saved';
+          p.status = 'saved'; keepDel(n, p.at);
           ctl[n].retry.classList.add('hide');
           setSaved(n, p);
-        } else if (p.status === 'uploading') {
-          fail(n, p);
+        } else if (p.status === 'uploading') {   // 아직 올라가는 중일 수 있어 20초 더 기다린 뒤에 확인
+          setTimeout(function () { if (p.status === 'uploading') fail(n, p); }, 20000);
         }
       });
       syncMics(); updateProg();
